@@ -36,6 +36,8 @@ The optional [frame comparison helper](docs/FRAME_COMPARISON.md) analyzes normal
 
 The optional [workload comparison helper](docs/WORKLOAD_COMPARISON.md) compares repeated, correctly completed application workloads by execution time, productivity, measured energy, peak memory and output quality. It shares the Pareto analysis with the graphics comparator, without launching applications or collecting telemetry.
 
+The optional [local preference profiles](docs/PROFILES.md) preserve user-reviewed goals and constraints across applications, devices and AI sessions in a private JSON file. They resolve scope conflicts and retain the strictest applicable limits, without granting execution authority or automatically storing data.
+
 ## Repository map
 
 `AGENTS.md` is the authoritative router. `info_for_ai/` contains indexed workflow instructions, `knowledge/` contains reusable reference guides and source records, `docs/` describes usage and development, `gnome_deck/` contains the deterministic route validator, `tools/` contains optional local helpers, and `tests/` contains regression tests. User profiles and raw diagnostics are not public repository content.
