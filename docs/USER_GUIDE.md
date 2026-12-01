@@ -23,6 +23,8 @@ Use the [capability guide](CAPABILITIES.md) to identify what your particular ass
 - Tool: `#SOFTWARE PresentMon` (investigates suitability/security; does not install).
 - Learn: `#GUIDE How do I use Gnome Deck?` or a natural language question.
 
+For Linux/SteamOS, see the [diagnostic pilot and manual transfer guide](../knowledge/guides/linux_steamos.md). The optional snapshot is run by you on the intended device; it is not an automatically connected agent.
+
 ## Reuse your preferences
 
 If you want to avoid repeating your goals, keep a [private preference profile](PROFILES.md) locally or as reviewed text. It can describe general preferences, specific applications, devices and combinations of them. Confirm the current target and resolve conflicting preferences before use. You decide whether to save or share it; no profile grants permission to access or change a device. A handheld can have different priorities from a desktop without copying its actual settings.
