@@ -198,3 +198,58 @@ jobs:
               assert metrics[name]["state"] == "not_requested"
           print("Native Linux temporal monitor validated without settings changes.")
           PY
+
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            architecture: apple_silicon
+          - runner: macos-15-intel
+            architecture: intel
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 8
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate library and run unit tests
+        shell: bash
+        run: |
+          python --version
+          python -m gnome_deck validate
+          python -m unittest discover -s tests -v
+      - name: Validate native macOS snapshot
+        shell: bash
+        env:
+          EXPECTED_ARCHITECTURE: ${{ matrix.architecture }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import subprocess
+          import sys
+
+          for flags in ([], ["--battery"]):
+              result = json.loads(subprocess.check_output(
+                  [sys.executable, "-m", "gnome_deck.macos_diagnostics", *flags],
+                  timeout=15
+              ))
+              assert result["schema_version"] == 1
+              assert result["platform"] == "macos"
+              assert result["scope"] == "calling_environment"
+              assert result["architecture"] == os.environ["EXPECTED_ARCHITECTURE"]
+              assert type(result["rosetta_translated"]) is bool
+              assert 0 < result["physical_cpus_reported"] <= result["logical_cpus_reported"]
+              assert 0 < result["memory_total_bytes"]
+              assert result["authorization"] == "none"
+              assert result["battery_requested"] is bool(flags)
+              assert result["power_source"] in (None, "ac", "battery")
+              charge = result["battery_percent"]
+              assert charge is None or type(charge) is int and 0 <= charge <= 100
+              if not flags:
+                  assert result["power_source"] is None and charge is None
+          print("Native macOS snapshot validated without settings changes.")
+          PY
