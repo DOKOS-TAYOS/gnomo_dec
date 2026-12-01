@@ -23,7 +23,7 @@ Use the [capability guide](CAPABILITIES.md) to identify what your particular ass
 - Tool: `#SOFTWARE PresentMon` (investigates suitability/security; does not install).
 - Learn: `#GUIDE How do I use Gnome Deck?` or a natural language question.
 
-For Linux/SteamOS, see the [diagnostic pilot and manual transfer guide](../knowledge/guides/linux_steamos.md). The optional snapshot is run by you on the intended device; it is not an automatically connected agent.
+For Linux/SteamOS, see the [diagnostic pilot and manual transfer guide](../knowledge/guides/linux_steamos.md). The optional snapshot is run by you on the intended device; it is not an automatically connected agent. For macOS, see the [native diagnostic pilot](../knowledge/guides/macos.md), including architecture and optional battery status.
 
 ## Reuse your preferences
 
