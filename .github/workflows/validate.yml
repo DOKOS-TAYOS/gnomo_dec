@@ -253,3 +253,35 @@ jobs:
                   assert result["power_source"] is None and charge is None
           print("Native macOS snapshot validated without settings changes.")
           PY
+      - name: Validate native macOS temporal monitoring
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          import subprocess
+          import sys
+
+          result = json.loads(subprocess.check_output(
+              [sys.executable, "-m", "gnome_deck.macos_monitor",
+               "--samples", "3", "--interval", "1"], timeout=25
+          ))
+          assert result["schema_version"] == 1
+          assert result["platform"] == "macos"
+          assert result["scope"] == "calling_environment"
+          assert result["authorization"] == "none"
+          assert result["sample_count"] == 3
+          assert result["elapsed_ms"] >= 3000
+          assert result["battery_requested"] is False
+          assert result["power_source_counts"] is None
+          metrics = result["metrics"]
+          for name in ("cpu_active_percent", "memory_free_pages_bytes", "memory_wired_bytes"):
+              assert metrics[name]["observed_samples"] >= 1, name
+          cpu = metrics["cpu_active_percent"]
+          assert 0 <= cpu["min"] <= cpu["mean"] <= cpu["max"] <= 100
+          for name, metric in metrics.items():
+              assert metric["observed_samples"] + metric["missing_samples"] == 3, name
+              if metric["observed_samples"]:
+                  assert 0 <= metric["min"] <= metric["mean"] <= metric["max"], name
+          assert metrics["battery_percent"]["state"] == "not_requested"
+          print("Native macOS temporal monitor validated without settings changes.")
+          PY
