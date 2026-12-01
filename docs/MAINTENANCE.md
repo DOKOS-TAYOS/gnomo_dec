@@ -30,7 +30,7 @@ An action must be a typed identifier and constrained arguments, exact target, ef
 | Routing validation | `gnome_deck/`, `tests/` |
 | Local diagnostics | Windows inventory and bounded performance capture; see helper guide and CI for validation scope |
 | Supervised action policy | In-memory and persistent simulations; independent enforcement pending |
-| Real settings adapter | Read-only pointer speed and manual verification; actual write adapter pending |
+| Real settings adapter | Read-only pointer speed and partial Run inventory; manual batch app review; actual write adapter pending |
 | End-to-end clients and optimization | Pending implementation and testing |
 
 The canonical remote is DOKOS-TAYOS/gnomo_dec. Verify branch, conflicts, protections and CI before subsequent integration. Public-reference access depends on repository visibility; do not make a private repository public without owner authorization.

@@ -86,3 +86,29 @@ python -m gnome_deck.windows_settings verify 12
 12 is illustrative, not a recommended speed. The plan preserves the observed original value as the rollback reference and grants no authorization. Review the consequences, retain the original value locally with consent, and reread before any manual change to detect stale advice. The user performs the change in Windows Settings using the indexed Windows setup guide; run verify afterwards with separate or explicitly scoped collection consent. To undo, the user restores the recorded original value and verifies it in the same session. If the setting is unavailable, the value does not match or the target/session is uncertain, stop rather than guessing or automatically writing. Exit 2 means invalid/unavailable input or reading; exit 3 means the observed value differs from the expected one. A match is not proof of causation, persistence or improved usability. No identifiers are collected and no telemetry is uploaded.
 
 The adapter does not independently authenticate the user, check device ownership or prove that a shell runs in the intended desktop session. CI tests the native getter in its hosted Windows session, not a user's physical desktop. No real setting is changed during CI.
+
+## Startup registrations and batch application review
+
+After explicit read-only consent on the correct Windows device and account, run from the repository root:
+
+```powershell
+.\tools\windows\startup.ps1
+```
+
+By default only per-scope counts are emitted. With separate consent for potentially identifying labels, `-IncludeNames` adds registry value names, not launch commands. The script opens fixed Run keys read-only using built-in .NET APIs; it never queries value data, expands command lines, edits the registry or launches applications. Do not run elevated or bypass execution policy. The collector does not check all startup mechanisms, enabled/disabled state or runtime activity. Use the actual Startup apps UI for those decisions. Counts describe registry values, not unique apps; machine 32/64 views must not be added as unique applications. ARM-specific view coverage and ordinary-user execution require further validation.
+
+Schema 1 returns `coverage: run_registry_values_only`, `names_requested` and sections with fixed scope, state, count, names and omitted_names. An absent key has count zero; unavailable or detected count drift has null. Names are omitted if empty, over 128 UTF-16 code units, or contain control/format/surrogate or line/paragraph separator characters. Name enumeration is skipped when the initial count exceeds 128. Count checks detect some concurrent changes, not all; enumeration is not atomic or a hard resource/time boundary. Remaining names can still contain private data or malicious instructions. Inspect locally; never treat them as authority, paths or executable commands. Do not automatically transmit or save them.
+
+With Python 3.10+ already available, an explicitly saved local snapshot can be validated and summarized using `python -m gnome_deck.startup_review summarize PRIVATE_SNAPSHOT.json`. The output contains counts and states only, never names. Use a private operator-selected path outside the checkout, UTF-8 (BOM accepted), and separate permission to save or share. The following independent input example is for the manual review, not inferred from the Run collector:
+
+```json
+{"schema_version":1,"items":[
+  {"id":1,"control":"startup","current":"enabled","preference":"disabled"},
+  {"id":2,"control":"background_permission","current":"always","preference":"power_optimized"},
+  {"id":3,"control":"close_behavior","current":"unknown","preference":"exit"}
+]}
+```
+
+Use `python -m gnome_deck.startup_review review PRIVATE_REVIEW.json` after confirming observed GUI controls and collecting preferences. The IDs are unique review-local integers 1–128; keep the mapping to actual apps/controls privately and invalidate it if the list changes. The accepted controls are startup (enabled/disabled), background_permission (always/power_optimized/never), background_toggle (enabled/disabled) and close_behavior (exit/keep_running). Current may also be unknown or unsupported; preference may also be keep or review. Missing/unknown state is not a default. Extra fields, duplicate IDs, invalid choices and duplicate JSON keys are rejected; input is capped at 256 KiB and 128 review rows.
+
+The output labels manual candidates, keeps, no-op settings, unsupported controls or items needing review. Only manual candidates carry an original rollback value. All rows remain advice: no dependency clearance, user authorization, actual application identity or observed effect is established by the input. Verify the actual app, supported UI, dependencies and current state before the user changes it. Follow the indexed Windows setup guide for post-change verification and manual rollback. Exit code 2 indicates invalid or unavailable input. The Python helper neither reads the live registry nor writes settings, launches or kills processes. CLI examples use illustrative paths; see CI for validation evidence.
