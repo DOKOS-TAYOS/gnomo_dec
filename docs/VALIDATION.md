@@ -123,3 +123,9 @@ Added the optional Linux monitor, thirteen synthetic tests and a hosted Linux na
 Baseline: `d3a41b0026b2fc8b3ae5dd6925f409081fff6616`. PR #15 Windows and Linux CI run 46763662809 passed structural validation, 213 tests on each platform and native read-only smoke tests.
 
 Added the optional macOS snapshot, fourteen synthetic regression tests, an indexed platform guide and six source records (two Apple Support pages rate-limited). The macOS 15 matrix adds standard hosted Intel and arm64 validation and a native snapshot smoke test; check every job on the exact PR head. Private repository macOS runs consume included compute or incur charges under the applicable GitHub plan; no billing change is made. Actual physical Mac battery/thermal measurements, translated Python execution, macOS time-series monitoring and supervised integration remain unverified. No new required runtime dependency, device mutation or route-effect change.
+
+## Phase 7D: macOS temporal monitoring
+
+Baseline: `63757a03b3d15fd97cbdb29306841c06b18b7b51`. PR #16 CI run 46764989887 passed structural validation, 227 tests on each of Windows, Linux, macOS arm64 and macOS Intel, and native read-only smoke tests.
+
+Added the optional macOS monitor, a shared descriptive summary helper (existing Linux output unchanged), thirteen synthetic regression tests and native macOS sampling checks for both hosted architectures. Check exact-head results for all four jobs before claiming a pass. No physical battery/temperature/power readings, workload energy, translated-process acceptance, supervised macOS integration or device writes are established. No new required dependency or permission widening. Private macOS CI usage remains subject to GitHub plan limits and billing.
