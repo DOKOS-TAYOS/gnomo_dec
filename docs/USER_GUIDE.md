@@ -21,6 +21,10 @@ A client may run on a cloud machine rather than yours. If it cannot see your dev
 - Tool: `#SOFTWARE PresentMon` (investigates suitability/security; does not install).
 - Learn: `#GUIDE How do I use Gnome Deck?` or a natural language question.
 
+## Reuse your preferences
+
+If you want to avoid repeating your goals, keep a [private preference profile](PROFILES.md) locally or as reviewed text. It can describe general preferences, specific applications, devices and combinations of them. Confirm the current target and resolve conflicting preferences before use. You decide whether to save or share it; no profile grants permission to access or change a device. A handheld can have different priorities from a desktop without copying its actual settings.
+
 ## Share only necessary information
 
 Hardware model, OS build, application version and selected measurements often suffice. Avoid account identifiers, serials, keys, IPs, file paths and full log dumps. If sharing a screenshot, redact private content. A local report is not sent automatically; an AI client may upload input you give it according to its own data policy.
