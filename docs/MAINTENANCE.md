@@ -33,6 +33,7 @@ An action must be a typed identifier and constrained arguments, exact target, ef
 | Real settings adapter | Read-only pointer speed and partial Run inventory; manual batch app review; actual write adapter pending |
 | Measured graphics comparison | Offline frame-interval comparison and conservative PresentMon CSV import; live capture and automatic tuning pending |
 | Measured non-graphics comparison | Fixed-workload numeric analysis and shared Pareto helper; actual workload measurements pending |
+| Portable preferences | Strict local JSON profile resolution; manual persistence; client integration pending |
 | End-to-end clients and automatic tuning | Pending implementation and testing |
 
 The canonical remote is DOKOS-TAYOS/gnomo_dec. Verify branch, conflicts, protections and CI before subsequent integration. Public-reference access depends on repository visibility; do not make a private repository public without owner authorization.
