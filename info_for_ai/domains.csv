@@ -1,0 +1,5 @@
+domain,core,index,description
+gnome_deck,gnome_deck/core.md,gnome_deck/index.csv,Usage and onboarding
+system,system/core.md,system/index.csv,"Windows device setup, diagnosis and maintenance"
+application,application/core.md,application/index.csv,Application and game optimization and transfer
+security,security/core.md,security/index.csv,Software supply chain and safety checks

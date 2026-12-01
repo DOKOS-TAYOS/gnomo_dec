@@ -1,0 +1,8 @@
+command,mode,domain,module,arguments,effect,description
+#HELP,help,,,,read,List the canonical command registry
+#GUIDE,route,gnome_deck,gnome_deck/guide.md,topic...,read,Explain Gnome Deck and its usage
+#SETUP,route,system,system/setup.md,goal...,authorized_read,Guide device setup and personalization
+#DIAG,route,system,system/diagnose.md,symptom...,authorized_read,Diagnose device problems
+#OPTIMIZE,route,application,application/optimize.md,goal...,manual_advice,Optimize application or game settings
+#TRANSFER,route,application,application/transfer.md,source;target;application...,manual_advice,Transfer intent between devices
+#SOFTWARE,route,security,security/software.md,product...,read,Evaluate installation necessity and security

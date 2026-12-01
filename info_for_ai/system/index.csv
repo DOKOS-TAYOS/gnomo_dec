@@ -1,0 +1,3 @@
+id,path,description
+setup,system/setup.md,Configure and personalize a Windows computer
+diagnose,system/diagnose.md,"Investigate hardware, stability or performance issues"

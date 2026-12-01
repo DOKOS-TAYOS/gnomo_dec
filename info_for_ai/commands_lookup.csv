@@ -1,0 +1,8 @@
+command,line
+#HELP,2
+#GUIDE,3
+#SETUP,4
+#DIAG,5
+#OPTIMIZE,6
+#TRANSFER,7
+#SOFTWARE,8

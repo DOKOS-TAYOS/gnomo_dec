@@ -1,0 +1,6 @@
+id,path,description
+windows_setup,guides/windows_setup.md,Initial configuration and app startup/background behavior
+metrics,guides/metrics.md,Interpretation and repeatable performance measurement
+gaming,guides/gaming.md,Game/application tuning and transfer principles
+security,guides/security.md,Source verification and installation safety
+tool_catalog,guides/tools.md,Native and optional tool selection

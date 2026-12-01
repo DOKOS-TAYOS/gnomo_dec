@@ -1,0 +1,9 @@
+# Application and game tuning
+
+Define the user's priorities before choosing settings: resolution, target frame rate and frame-time stability, quality, latency, noise, thermals, energy, accessibility and battery. Target FPS is a preference, not a guaranteed result. For non-game software substitute its real workload and output quality.
+
+Use official documentation for exact setting meaning and support. Prefer repeatable benchmarks or well-described aggregate user statistics to vague performance claims; hardware model alone is insufficient. Verify game version, resolution, graphics preset, driver, upscaling/frame generation, power mode, sample distribution and methodology. Official requirements describe intended compatibility, not a guarantee of FPS. Treat community guides as hypotheses; corroborate material changes. No invented aggregate data.
+
+Start with a stable supported baseline and a repeatable scene/workload. Compare before/after using the same conditions, warm-up and repeated measurements; record subjective visual/audio impact separately. Check whether a cap, CPU, GPU, RAM, thermal/power constraint or network is limiting the experience. Change one parameter or controlled group, not everything. Resolution scale, shadows, geometry/visibility, effects, reflections and upscaling can interact; exact effects are game-specific. Offer measured alternatives (e.g. smoother vs higher visual detail) rather than universal presets. Respect anti-cheat, ToS and supported settings interfaces.
+
+When moving to another device, transfer goals and priorities. Reassess OS, input, display, battery, hardware, game compatibility and available settings. Keep distinct profiles; do not blindly copy files or assume desktop settings suit handhelds. SteamOS and other non-Windows platforms are advisory-only in the initial release.

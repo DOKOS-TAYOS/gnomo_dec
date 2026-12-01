@@ -1,0 +1,20 @@
+id,publisher,title,url,access_date,status,notes
+S-STARTUP,Microsoft Support,Configure Startup applications in Windows,https://support.microsoft.com/en-us/windows/experience/startup-boot/configure-startup-applications-in-windows,2026-12-01,read,Startup controls; verify version
+S-BACKGROUND,Microsoft Support,Windows background apps and your privacy,https://support.microsoft.com/en-us/windows/privacy/windows-background-apps-and-your-privacy,2026-12-01,read,Background permission availability; desktop app caveats
+S-SECURITY,Microsoft Support,App & browser control in the Windows Security App,https://support.microsoft.com/en-us/windows/security/windows-security/app-browser-control-in-the-windows-security-app,2026-12-01,read,Security protections and version-dependent recovery
+S-CIM,Microsoft Learn,Get-CimInstance (PowerShell),https://learn.microsoft.com/en-us/powershell/module/cimcmdlets/get-ciminstance?view=powershell-7.5,2026-12-01,read,Local Windows CIM query semantics
+S-WINGET,Microsoft Learn,WinGet install command,https://learn.microsoft.com/en-us/windows/package-manager/winget/install,2026-12-01,read,Official CLI documentation
+S-WINGET-LICENSE,Microsoft,winget-cli LICENSE,https://github.com/microsoft/winget-cli/blob/master/LICENSE,2026-12-01,read,MIT for CLI source
+S-WINGET-RELEASE,Microsoft,winget-cli releases,https://github.com/microsoft/winget-cli/releases/,2026-12-01,read,Published versions; prereleases must be excluded for normal use
+S-DSC,Microsoft Learn,WinGet Configuration,https://learn.microsoft.com/en-us/windows/package-manager/configuration/,2026-12-01,read,Declarative configuration has write effects
+S-AUTORUNS,Microsoft Learn,Autoruns,https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns,2026-12-01,read,Official download and auto-start diagnostics
+S-PRESENTMON,GameTechDev,PresentMon repository,https://github.com/GameTechDev/PresentMon,2026-12-01,read,Frame timing and MIT repository license label; check component license before reuse
+S-PRESENTMON-RELEASE,GameTechDev,PresentMon releases,https://github.com/GameTechDev/PresentMon/releases,2026-12-01,read,"Published releases, not security clearance"
+S-LHM,LibreHardwareMonitor,LibreHardwareMonitor repository,https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/,2026-12-01,read,"Sensor features, MPL-2.0 and third-party terms; upstream warns about unrelated website"
+S-LHM-RELEASE,LibreHardwareMonitor,LibreHardwareMonitor releases,https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases,2026-12-01,read,Published versions; check privileged components
+S-SOPHIA,farag2,Sophia Script for Windows,https://github.com/farag2/Sophia-Script-for-Windows,2026-12-01,read,Configuration reference; MIT repository license label
+S-SOPHIA-RELEASE,farag2,Sophia Script releases,https://github.com/farag2/Sophia-Script-for-Windows/releases,2026-12-01,read,Published versions and compatibility changes
+S-NVD,NIST,National Vulnerability Database,https://www.nist.gov/itl/nvd,2026-12-01,read,Description of NVD; actual product query required at point of use
+S-GHSA,GitHub,GitHub Advisory Database,https://github.com/advisories,2026-12-01,read,Advisory search; actual product query required
+S-KEV,CISA,Known Exploited Vulnerabilities Catalog,https://www.cisa.gov/known-exploited-vulnerabilities-catalog,2026-12-01,access_blocked,"Direct request returned 403; recheck via authorized access, not security clearance"
+S-AUTORUNS-LICENSE,Microsoft Learn,Sysinternals Software License Terms,https://learn.microsoft.com/en-us/sysinternals/license-terms,2026-12-01,read,Use permitted under separate terms; redistribution restricted; saved data may be sensitive

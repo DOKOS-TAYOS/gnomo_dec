@@ -1,0 +1,7 @@
+# Tool selection reference
+
+Use `knowledge/tools.csv` to shorten discovery, not to skip verification. The initial selection covers native settings, Windows CIM, package management, startup diagnostics, graphics measurement and optional hardware sensors. It favors documented established products with observed maintenance or operating-system support. Future maintenance is not guaranteed. No third-party tool is a runtime dependency or bundled binary.
+
+Native settings and CIM normally suffice for a first inventory and many checks. WinGet can identify packages and manage supported installs if available; using a package manager does not validate every package. WinGet Configuration/DSC can make changes, so do not run unreviewed configuration bundles. Sysinternals Autoruns is powerful but its license restricts redistribution; use only selected read-only views when needed. PresentMon is a candidate for actual frame-time measurement. LibreHardwareMonitor is optional when existing sensors are insufficient; privileged drivers and license obligations need review. Sophia Script is a reference for version-specific configuration options, not a blanket recommendation to run all tweaks.
+
+Before recommending any new install, follow the security module and verify current release, supported platform, publisher, integrity, driver/dependency advisories and alternatives. Never preselect a version solely from this static catalog. For manual advice use existing GUI tools first. Exact application/OS options must be checked against current official sources.

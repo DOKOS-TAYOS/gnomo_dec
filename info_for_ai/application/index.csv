@@ -1,0 +1,3 @@
+id,path,description
+optimize,application/optimize.md,Optimize a game or other application
+transfer,application/transfer.md,Transfer configuration intent between devices

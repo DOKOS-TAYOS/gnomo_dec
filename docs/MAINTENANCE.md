@@ -1,0 +1,34 @@
+# Maintenance and verification
+
+Use one canonical entry for each workflow/guide/tool. Keep operational rules in indexed modules, stable explanation in guides and dynamic facts in source records; do not duplicate them. Prefer small, reviewable changes and standard-library code. Root instructions should remain short. Avoid automatic network requests in validation.
+
+## Adding or changing a route
+
+1. Edit `info_for_ai/domains.csv` and the relevant domain's core/index only if required. Each index declares one module per row. Path roots are `info_for_ai/`.
+2. If a compact command is useful, add/update its canonical row and regenerate the physical lookup (command row numbering includes the header). Do not assign multiple meanings or widen effect without explicit review. `#HELP` reads canonical rows. A natural-language route need not have a command.
+3. Keep `knowledge/index.csv`, `knowledge/tools.csv` and `knowledge/sources.csv` synchronized. Cite primary sources, record access date/status, distinguish stable claims from version-sensitive facts. Never mark a tool safe just because no advisory was found. Keep tool catalog informational, not an install allowlist.
+4. Run `python -m gnome_deck validate` and `python -m unittest discover -s tests -v`. Test routing and failure paths. A validator pass checks structure, not the semantic safety of prose or end-to-end AI behavior.
+
+## Tool policy
+
+Native capability first, then standard library, then simple own implementation where maintainable, then optional external tools. Justify any required dependency, license obligations, transitives, maintenance and security exposure. Do not redistribute proprietary or copyleft third-party components in the MIT package without separate review. An optional external tool retains its own license. At point of use verify exact product/version/OS/architecture, vendor advisories, relevant package and driver vulnerabilities, official download, signature/hash and safe alternative. No download or execution is implied by catalog entries.
+
+## Future mutation executor
+
+An action must be a typed identifier and constrained arguments, exact target, effect/risk classification, preconditions, expected result, backup/rollback and verification. Authorization must be bound to the exact approved plan (including target, revision, arguments, expiration and allowed effect); fail closed on drift. Separate read-only collection from privilege escalation. Use explicit allowlists and never execute arbitrary generated shell or downloaded code. A client with unrestricted shell can bypass a library: do not claim enforcement unless the execution boundary actually prevents bypass. Test malformed input, prompt-injection content, path/symlink traversal, privilege mismatch, interrupted operations and failed recovery on a disposable Windows VM before offering change automation.
+
+## Coverage and limitations
+
+| Item | Location / status |
+|---|---|
+| Purpose and start | README, public instructions, bootstrap |
+| Usage and modes | User guide, command registry |
+| Architecture, constraints | Specification, shared safety |
+| Tool/source maintenance | This document and knowledge registries |
+| Routing validation | `gnome_deck/`, `tests/` |
+| Local inventory | Experimental PowerShell script; Windows execution unverified |
+| End-to-end clients, optimization and mutation algorithms | Pending implementation and testing |
+
+The canonical remote is DOKOS-TAYOS/gnomo_dec. Verify branch, conflicts, protections and CI before subsequent integration. Public-reference access depends on repository visibility; do not make a private repository public without owner authorization.
+
+The MIT copyright holder is provisionally listed as Gnome Deck contributors; reconcile with the actual repository license and intended attribution before integration.
