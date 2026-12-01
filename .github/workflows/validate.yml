@@ -45,3 +45,25 @@ jobs:
           } finally {
             Remove-Item -LiteralPath $snapshot -ErrorAction SilentlyContinue
           }
+      - name: Collect and validate Windows performance trace
+        shell: powershell
+        run: |
+          $trace = Join-Path $env:RUNNER_TEMP ('gnome-deck-monitor-' + [guid]::NewGuid().ToString() + '.json')
+          try {
+            .\tools\windows\monitor.ps1 -SampleCount 3 -IntervalSeconds 1 -IncludeGpu | Set-Content -LiteralPath $trace -Encoding UTF8
+            $summaryText = python -m gnome_deck.monitor $trace
+            if ($LASTEXITCODE -ne 0) { throw 'Trace validation failed.' }
+            $summary = ($summaryText -join [Environment]::NewLine) | ConvertFrom-Json
+            if ($summary.sample_count -ne 3 -or $summary.sample_span_ms -lt 2000) {
+              throw 'Unexpected sample count or elapsed time.'
+            }
+            foreach ($metric in @('cpu_percent', 'memory_available_bytes')) {
+              if ($summary.metrics.$metric.observed_samples -lt 1) {
+                throw "Expected at least one observation: $metric"
+              }
+            }
+            Write-Host "Disk samples: $($summary.metrics.disk_bytes_per_second.observed_samples); GPU instance samples: $($summary.metrics.gpu_max_instance_percent.observed_samples)."
+            Write-Host 'Windows performance trace schema and baseline metrics validated.'
+          } finally {
+            Remove-Item -LiteralPath $trace -ErrorAction SilentlyContinue
+          }

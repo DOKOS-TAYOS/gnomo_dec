@@ -26,7 +26,7 @@ An action must be a typed identifier and constrained arguments, exact target, ef
 | Architecture, constraints | Specification, shared safety |
 | Tool/source maintenance | This document and knowledge registries |
 | Routing validation | `gnome_deck/`, `tests/` |
-| Local inventory | Experimental PowerShell script; Windows execution unverified |
+| Local diagnostics | Windows inventory and bounded performance capture; see helper guide and CI for validation scope |
 | End-to-end clients, optimization and mutation algorithms | Pending implementation and testing |
 
 The canonical remote is DOKOS-TAYOS/gnomo_dec. Verify branch, conflicts, protections and CI before subsequent integration. Public-reference access depends on repository visibility; do not make a private repository public without owner authorization.
