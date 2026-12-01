@@ -87,3 +87,21 @@ jobs:
           $result = ($raw -join [Environment]::NewLine) | ConvertFrom-Json
           if ($result.status -ne 'matches_expected') { throw 'Unexpected verification.' }
           Write-Host 'Native read-only setting adapter validated.'
+      - name: Validate read-only startup registrations
+        shell: powershell
+        run: |
+          $snapshot = Join-Path $env:RUNNER_TEMP ('gnome-deck-startup-' + [guid]::NewGuid().ToString() + '.json')
+          try {
+            foreach ($include in @($false, $true)) {
+              .\tools\windows\startup.ps1 -IncludeNames:$include | Set-Content -LiteralPath $snapshot -Encoding UTF8
+              $raw = python -m gnome_deck.startup_review summarize $snapshot
+              if ($LASTEXITCODE -ne 0) { throw 'Startup schema validation failed.' }
+              $summary = ($raw -join [Environment]::NewLine) | ConvertFrom-Json
+              if ($summary.coverage -ne 'run_registry_values_only') { throw 'Unexpected coverage.' }
+              $available = @($summary.sections | Where-Object { $_.state -in @('observed', 'absent', 'names_limited') })
+              if ($available.Count -lt 1) { throw 'All startup registration queries unavailable.' }
+            }
+            Write-Host 'Native startup registration collection and privacy-minimized summary validated.'
+          } finally {
+            Remove-Item -LiteralPath $snapshot -ErrorAction SilentlyContinue
+          }
