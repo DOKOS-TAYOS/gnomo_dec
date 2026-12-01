@@ -28,7 +28,7 @@ python -m unittest discover -s tests -v
 
 Optional [Windows diagnostics](tools/windows/README.md) include a read-only hardware inventory, a short performance capture and local numeric summaries. They use built-in CIM providers and Python's standard library when a summary is needed. Inspect the scripts and authorize each capture on the target device; do not elevate or change settings merely to collect telemetry. Hosted Windows CI checks collection and format, but physical hardware and ordinary-user execution require separate testing.
 
-A developer-only [supervised action policy simulator](docs/SUPERVISED.md) exercises approval, expiry, state checks and rollback on synthetic in-memory preferences. It cannot change Windows settings and is not an authorization boundary for an AI agent.
+Developer-only [supervised action simulators](docs/SUPERVISED.md) exercise approval, expiry, state checks, rollback and persistent recovery on synthetic preferences. The optional SQLite prototype separates proposal data from terminal review. Neither simulator can change Windows settings or enforce an independent authorization boundary for an AI agent.
 
 ## Repository map
 
