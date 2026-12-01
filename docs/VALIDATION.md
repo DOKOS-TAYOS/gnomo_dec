@@ -63,3 +63,9 @@ The boundary design and release gates are documented in SUPERVISED.md. No OS wri
 Baseline: `bc519c0aec0faf6d277c1481e832210c75ee5c3c`. PR #5 Windows CI run 46751304153 passed structural validation, 80 unit tests and the native inventory/monitor/pointer getter smoke tests.
 
 Added a read-only partial Run inventory, strict counts-only summary and typed batch manual review from separately confirmed GUI observations. Twelve synthetic tests cover privacy, absent/unknown state, limits, malformed metadata, invalid labels, preference validation, rollback values and duplicate fields/IDs. Hosted Windows CI checks native collection in counts-only and names modes without printing or uploading raw labels. It does not create, change or remove any Run values. The actual enabled/disabled state, app identity, dependencies, desktop UI behavior, ARM coverage and standard-user execution remain unverified. No OS mutation, process termination, independent enforcement or new runtime dependency is introduced. Check exact-head CI before claiming a pass.
+
+## Phase 5A: measured graphics comparison
+
+Baseline: `418794f995febebc221c10704d478dcdcd45f81c`. PR #6 Windows CI run 46752774644 passed structural validation, 92 unit tests and the read-only Windows smoke tests.
+
+Added the offline `gnome_deck.frame_comparison` module, measurement protocol, numeric input schema and seventeen synthetic regression tests. Tests cover interval-throughput arithmetic, nearest-rank p95, repeat spread, exact constraint comparisons, Pareto dominance and ties, incomplete trials, unconfirmed comparability, failed screening, quality, malformed and oversized data, and non-mutation. Existing CI runs the full unit suite; check the exact PR head's result. No live frame capture, game performance benefit, statistical significance, actual safety/identity verification, automatic tuning, or real device writes are established by these tests. No external runtime dependency added.
