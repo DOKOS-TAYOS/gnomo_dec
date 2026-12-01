@@ -42,3 +42,9 @@ S-CLAUDE-CLOUD,Anthropic,Use Claude Code in the cloud,https://code.claude.com/do
 S-WSB-OVERVIEW,Microsoft Learn,Windows Sandbox,https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/,2026-12-01,read,Hypervisor isolation and supported Windows editions
 S-WSB-CONFIG,Microsoft Learn,Use and configure Windows Sandbox,https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/windows-sandbox-configure-using-wsb-file,2026-12-01,read,Explicit redirection and network configuration; check installed release
 S-WSB-REQUIREMENTS,Microsoft Learn,Install Windows Sandbox,https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/windows-sandbox-install,2026-12-01,read,Platform and virtualization prerequisites; not installation authorization
+S-LINUX-PROC,Linux kernel documentation,The proc Filesystem,https://docs.kernel.org/6.17/filesystems/proc.html,2026-12-01,read,Selected memory counter definitions
+S-LINUX-OSRELEASE,systemd,os-release,https://www.freedesktop.org/software/systemd/man/262/os-release.html,2026-12-01,read,Distribution identity fields and file precedence
+S-PYTHON-CPU,Python documentation,Operating system interfaces,https://docs.python.org/3.10/library/os.html?highlight=add_dll_directory,2026-12-01,read,CPU count and process affinity semantics
+S-DECK-LCD,Valve,Steam Deck LCD technical specifications,https://www.steamdeck.com/en/tech/deck,2026-12-01,read,Display and battery and memory specifications
+S-DECK-OLED,Valve,Steam Deck OLED technical specifications,https://www.steamdeck.com/en/tech/oled,2026-12-01,read,Display and battery and memory specifications
+S-DECK-COMPAT,Valve,Steam Deck and Steam Machine Compatibility Review,https://partner.steamgames.com/doc/steamhardware/compat,2026-12-01,read,Target-specific compatibility and Proton requirements
