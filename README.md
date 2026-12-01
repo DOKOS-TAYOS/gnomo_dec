@@ -42,6 +42,8 @@ The [assistant capability preflight](docs/CAPABILITIES.md) covers ChatGPT, Claud
 
 The optional [proposer isolation laboratory](docs/ISOLATION.md) provides a disconnected native Windows Sandbox profile and a strict external proposal import into the manual recovery workflow. It requires separate host/guest acceptance before any claim of effective isolation. No sandbox installation or actual writer is included.
 
+The optional [Linux and SteamOS diagnostic baseline](knowledge/guides/linux_steamos.md) collects minimal CPU and memory information from the calling Linux environment using the standard library. The guide supports manual preference transfer to SteamOS and reuse of the offline comparators. Hosted Linux CI is not physical Steam Deck acceptance; supervised Linux reads and automatic writes remain unsupported.
+
 ## Repository map
 
 `AGENTS.md` is the authoritative router. `info_for_ai/` contains indexed workflow instructions, `knowledge/` contains reusable reference guides and source records, `docs/` describes usage and development, `gnome_deck/` contains the deterministic route validator, `tools/` contains optional local helpers, and `tests/` contains regression tests. User profiles and raw diagnostics are not public repository content.
