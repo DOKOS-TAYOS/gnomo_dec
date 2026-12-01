@@ -81,3 +81,9 @@ Added the optional `gnome_deck.presentmon_import` module, a conservative console
 Baseline: `1073b863043aa3f0119d3357e68370ff8b903c35`. PR #8 Windows CI run 46755062399 passed structural validation, 122 unit tests and the read-only Windows smoke tests.
 
 Added the fixed-workload comparator, common Pareto/spread helpers shared with the existing graphics comparator, protocol documentation and sixteen synthetic tests covering exact thresholds and throughput, tradeoffs, ties, correctness and completion, missing measurements, unconfirmed comparability, failed screening, schema validation and privacy. The existing graphics and import tests must continue passing without changes. Check the exact PR head's CI result before reporting a pass. No actual application execution, measurement acquisition, statistically validated benefit, OS mutation or new external runtime dependency is introduced. Measurement provenance and correctness are assertions requiring separate review.
+
+## Phase 5D: portable preference profiles
+
+Baseline: `73a46a77b8b29f428d096984d88bc92608db3e0d`. PR #9 Windows CI run 46756240479 passed structural validation, 138 unit tests and the read-only Windows smoke tests.
+
+Added the optional `gnome_deck.profiles` module and sixteen synthetic regression tests covering scoped inheritance, independent preference conflicts, strictest applicable limits, transfer, provenance categories, absent preferences, explicit quality requirements, strict schema/aliases, duplicate keys, bounds, non-mutation and CLI behavior. The user guide and indexed application/interaction instructions link to the profile contract. Check exact-head CI before claiming a pass. Manual file persistence, not automatic profile storage, is provided. No OS mutation, new dependency, independent authorization, actual cross-provider integration or user-session acceptance is established.
