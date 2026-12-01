@@ -32,6 +32,8 @@ The optional Windows setting adapter can read mouse pointer speed, prepare a man
 
 Developer-only [supervised action simulators](docs/SUPERVISED.md) exercise approval, expiry, state checks, rollback and persistent recovery on synthetic preferences. The optional SQLite prototype separates proposal data from terminal review. Neither simulator can change Windows settings or enforce an independent authorization boundary for an AI agent.
 
+The optional [frame comparison helper](docs/FRAME_COMPARISON.md) analyzes normalized, repeated local graphics trials with hard constraints and an observed Pareto frontier across FPS, frame-time p95 and optional user-rated quality. It does not collect frames, tune applications or change settings.
+
 ## Repository map
 
 `AGENTS.md` is the authoritative router. `info_for_ai/` contains indexed workflow instructions, `knowledge/` contains reusable reference guides and source records, `docs/` describes usage and development, `gnome_deck/` contains the deterministic route validator, `tools/` contains optional local helpers, and `tests/` contains regression tests. User profiles and raw diagnostics are not public repository content.
