@@ -26,7 +26,7 @@ python -m gnome_deck route "#OPTIMIZE Warframe at 60 FPS"
 python -m unittest discover -s tests -v
 ```
 
-A preliminary Windows-only inventory script is provided in `tools/windows/inventory.ps1`. It queries local CIM classes, emits a privacy-minimized JSON snapshot and does not change settings or install software. It needs Windows testing before being described as supported. Inspect its source and run it without elevation if you explicitly authorize collection. The optional helper and validator are independent of any AI provider.
+Optional [Windows diagnostics](tools/windows/README.md) include a read-only hardware inventory, a short performance capture and local numeric summaries. They use built-in CIM providers and Python's standard library when a summary is needed. Inspect the scripts and authorize each capture on the target device; do not elevate or change settings merely to collect telemetry. Hosted Windows CI checks collection and format, but physical hardware and ordinary-user execution require separate testing.
 
 ## Repository map
 
