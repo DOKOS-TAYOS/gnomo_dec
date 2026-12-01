@@ -12,6 +12,8 @@ Gnome Deck helps you decide what to change and why, then check whether it worked
 
 A client may run on a cloud machine rather than yours. If it cannot see your device, ask for manual steps. Do not disable sandboxing or antivirus merely to make a task possible. If a tool needs elevation, ask what it reads or changes and why. You can stop, decline or switch mode at any point.
 
+Use the [capability guide](CAPABILITIES.md) to identify what your particular assistant can actually do and how to proceed when it cannot reach your device. A cloud terminal does not necessarily run on your computer. No extra software or full-access mode is needed for advice.
+
 ## Common tasks
 
 - New PC: `#SETUP Configure my Windows PC for work and gaming`.
