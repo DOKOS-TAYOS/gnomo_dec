@@ -15,7 +15,7 @@ Native capability first, then standard library, then simple own implementation w
 
 ## Future mutation executor
 
-The [supervised simulator](SUPERVISED.md) implements a testable in-memory lifecycle for a single typed proposal, explicit approval, expiry, state revision, single use and recovery. Keep it separate from real device adapters. Do not widen registry effects until an independent approval and enforcement boundary plus durable crash recovery are validated.
+The [supervised simulator](SUPERVISED.md) implements a testable in-memory lifecycle for a single typed proposal, explicit approval, expiry, state revision, single use and recovery. The optional persistent simulator uses Python's sqlite3, an operator-selected private local database and a separate review interface. Its transaction and recovery tests do not establish OS-enforced approval or atomic external side effects. Keep both prototypes separate from real device adapters. Do not widen registry effects until an independent approval and enforcement boundary plus durable crash recovery are validated.
 
 An action must be a typed identifier and constrained arguments, exact target, effect/risk classification, preconditions, expected result, backup/rollback and verification. Authorization must be bound to the exact approved plan (including target, revision, arguments, expiration and allowed effect); fail closed on drift. Separate read-only collection from privilege escalation. Use explicit allowlists and never execute arbitrary generated shell or downloaded code. A client with unrestricted shell can bypass a library: do not claim enforcement unless the execution boundary actually prevents bypass. Test malformed input, prompt-injection content, path/symlink traversal, privilege mismatch, interrupted operations and failed recovery on a disposable Windows VM before offering change automation.
 
@@ -29,7 +29,7 @@ An action must be a typed identifier and constrained arguments, exact target, ef
 | Tool/source maintenance | This document and knowledge registries |
 | Routing validation | `gnome_deck/`, `tests/` |
 | Local diagnostics | Windows inventory and bounded performance capture; see helper guide and CI for validation scope |
-| Supervised action policy | In-memory simulator and unit tests; real adapters and enforcement pending |
+| Supervised action policy | In-memory and persistent simulations; real adapters and independent enforcement pending |
 | End-to-end clients and optimization | Pending implementation and testing |
 
 The canonical remote is DOKOS-TAYOS/gnomo_dec. Verify branch, conflicts, protections and CI before subsequent integration. Public-reference access depends on repository visibility; do not make a private repository public without owner authorization.
