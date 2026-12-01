@@ -6,7 +6,7 @@ Use official documentation for exact setting meaning and support. Prefer repeata
 
 Start with a stable supported baseline and a repeatable scene/workload. Compare before/after using the same conditions, warm-up and repeated measurements; record subjective visual/audio impact separately. Check whether a cap, CPU, GPU, RAM, thermal/power constraint or network is limiting the experience. Change one parameter or controlled group, not everything. Resolution scale, shadows, geometry/visibility, effects, reflections and upscaling can interact; exact effects are game-specific. Offer measured alternatives (e.g. smoother vs higher visual detail) rather than universal presets. Respect anti-cheat, ToS and supported settings interfaces.
 
-When moving to another device, transfer goals and priorities. Reassess OS, input, display, battery, hardware, game compatibility and available settings. Keep distinct profiles; do not blindly copy files or assume desktop settings suit handhelds. SteamOS and other non-Windows platforms are advisory-only in the initial release.
+When moving to another device, transfer goals and priorities. Reassess OS, input, display, battery, hardware, game compatibility and available settings. Keep distinct profiles; do not blindly copy files or assume desktop settings suit handhelds. For Linux and SteamOS use the indexed Linux/SteamOS guide for the operator-run snapshot and manual transfer. Other non-Windows platforms remain advisory-only.
 
 ## Measured candidate comparison
 
