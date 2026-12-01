@@ -111,3 +111,9 @@ Added the optional disconnected Windows Sandbox profile, manual host/guest accep
 Baseline: `1a2712f53a8cac420a6160f182484741d3ef1c86`. PR #13 Windows CI run 46761121438 passed structural validation, 188 unit tests and the read-only Windows smoke tests.
 
 Added the optional Linux diagnostic snapshot, twelve synthetic regression tests, an indexed SteamOS transfer guide and six primary source references. The new hosted Linux job runs structural validation, all unit tests and a native snapshot smoke check; the Windows job is unchanged. Check both jobs on the exact PR head before claiming results. No physical SteamOS test, supervised Linux integration, capture adapter, device write, package installation or extra runtime dependency is established. The snapshot reports the calling environment, not authenticated hardware identity.
+
+## Phase 7B: Linux/SteamOS temporal monitoring
+
+Baseline: `88536a33044a99856da3a70b86a6d9a07c9a81bd`. PR #14 Windows and Linux CI run 46762511351 passed structural validation, 200 unit tests on each platform and native read-only smoke tests.
+
+Added the optional Linux monitor, thirteen synthetic tests and a hosted Linux native sampling check. CPU interval arithmetic, PSI, sensor selection, missing data, bounds and interruption are covered. Check exact-head CI on both platforms before reporting a pass. Physical thermal/battery sensor readings, SteamOS acceptance, integrated workload energy and live supervised Linux execution are not established. No new runtime dependency, device mutation or route-effect change.

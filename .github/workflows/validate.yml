@@ -167,3 +167,34 @@ jobs:
           assert 0 <= result["swap_free_bytes"] <= result["swap_total_bytes"]
           print("Native Linux snapshot validated without settings changes.")
           PY
+      - name: Validate native Linux temporal monitoring
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          import subprocess
+          import sys
+
+          raw = subprocess.check_output(
+              [sys.executable, "-m", "gnome_deck.linux_monitor",
+               "--samples", "3", "--interval", "1"], timeout=20
+          )
+          result = json.loads(raw)
+          assert result["schema_version"] == 1
+          assert result["platform"] == "linux"
+          assert result["scope"] == "calling_environment"
+          assert result["authorization"] == "none"
+          assert result["sample_count"] == 3
+          assert result["elapsed_ms"] >= 3000
+          metrics = result["metrics"]
+          for name in ("cpu_active_percent", "memory_available_bytes"):
+              assert metrics[name]["observed_samples"] >= 1
+          for name in ("cpu_active_percent", "memory_pressure_some_avg10_percent"):
+              metric = metrics[name]
+              if metric["observed_samples"]:
+                  assert 0 <= metric["min"] <= metric["mean"] <= metric["max"] <= 100
+          for name in ("thermal_zone_temperature_mc", "battery_percent",
+                       "battery_power_uw", "battery_energy_remaining_uwh"):
+              assert metrics[name]["state"] == "not_requested"
+          print("Native Linux temporal monitor validated without settings changes.")
+          PY
