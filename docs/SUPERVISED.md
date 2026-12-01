@@ -43,3 +43,38 @@ Run `python -m unittest discover -s tests -p test_supervised.py -v` to exercise 
 ## Gate before real settings
 
 A real adapter requires a separately reviewed action-specific contract with supported OS/build semantics, user/target identity, independent trusted approval surface and non-bypassable privilege boundary, durable private recovery records, bounded operations, verified before/after state, and handling of external concurrent changes, interruption and process crashes. In-memory locking does not provide OS-wide atomicity. A real adapter must not blindly infer that a changed value was caused by our write. Validate on a disposable Windows VM and then supported ordinary-user environments. Keep actual device writes disabled until those gates are met. Security protections and irreversible operations are outside the ordinary action allowlist.
+
+## Persistent simulation and operator review (phase 4B)
+
+The optional standard-library module `gnome_deck.durable` adds an explicit local operator interface and a transactional SQLite store for the same two synthetic preferences. It does not replace the in-memory simulator or change the device-write prohibition. Python must include its optional sqlite3 module; no package installation or database server is required.
+
+The proposal is untrusted UTF-8 JSON, at most 4096 bytes, with exactly two fields: `action` (one of the two synthetic IDs) and `desired` (JSON Boolean). Duplicate keys, extra authorization fields, executable strings and invalid types are rejected. The database and proposal paths are chosen by the trusted local operator, not by a remote assistant.
+
+From the repository root, create a private local directory outside the checkout with appropriate OS access controls. Use the actual path instead of the illustrative path below. The operator must independently launch the review in a trusted terminal; do not make that terminal, input, database, interpreter or code writable or controllable by the proposing agent.
+
+```text
+python -m gnome_deck.durable PRIVATE_DIR/simulation.sqlite3 init
+python -m gnome_deck.durable PRIVATE_DIR/simulation.sqlite3 review PRIVATE_DIR/proposal.json
+python -m gnome_deck.durable PRIVATE_DIR/simulation.sqlite3 status
+python -m gnome_deck.durable PRIVATE_DIR/simulation.sqlite3 recover
+```
+
+Example proposal file (synthetic only):
+
+```json
+{"action":"demo.startup_enabled","desired":false}
+```
+
+The review displays the exact change, revision and digest, and requires typing APPLY in a terminal. No approval field is accepted from a proposal, no approval flag is available on the CLI, and non-interactive review is rejected. Approval is in-memory and expires; it is not replayable after process restart. An automated TTY or a process sharing the operator's privileges can still bypass this interface. This is separation of proposal and review in the interface, not proof of human identity or a security boundary enforced by the OS.
+
+### Durable protocol
+
+The database is explicitly initialized once; opening a missing, incompatible or unsupported journal-mode database fails. Use a private local filesystem with reliable SQLite locking, never a shared/network filesystem, sync folder or untrusted database. The operator must enforce directory permissions, including for temporary journal files; this prototype does not establish ACLs or authenticate database contents. Keep the database and journal together.
+
+After a fresh review, the store checks the session, revision, original value and deadline in a write transaction and commits a `prepared` intent. A second transaction verifies that intent and the preconditions again, changes only the synthetic preference, and commits the new state, incremented revision and `applied` journal record atomically. It requires DELETE rollback journal mode with synchronous=EXTRA. This design deliberately keeps all simulated effects in one database. It cannot provide atomicity for Windows or external side effects. SQLite's guarantees depend on the underlying storage and OS.
+
+If a process stops after preparation, the next operator must inspect status and run recover once the earlier process is no longer active. Recovery never replays or silently approves an interrupted plan. It records `interrupted` when the original state and revision remain consistent, or `recovery_required` and blocks future operations on ambiguity. A committed result remains applied; undo requires a new reviewed plan. Never delete or reset the database to bypass an unresolved record. Journal history persists and is not tamper-evident; no retention/compaction policy is implemented yet. Do not store actual device information in this prototype.
+
+A separate process exit during a transaction, reopening, strict proposal validation, concurrent revision change, expired decisions and recovery ambiguity are covered by regression tests. Power-loss tests, hostile same-user access, actual independent approval enforcement, OS-adapter recovery and device testing remain outside this increment. CLI examples are illustrative; consult CI for test execution evidence.
+
+References: [Python sqlite3 (3.10)](https://docs.python.org/3.10/library/sqlite3.html), [SQLite atomic commit](https://www.sqlite.org/atomiccommit.html), [SQLite PRAGMA synchronous and journal mode](https://www.sqlite.org/pragma.html). These references describe mechanisms, not a vulnerability assessment or certification of this prototype.
