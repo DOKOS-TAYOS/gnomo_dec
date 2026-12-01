@@ -153,5 +153,35 @@ with store._transaction() as db:
         self.assertEqual(self.store.snapshot()[0], 0)
 
 
+    def test_terminal_confirmation_is_explicit(self) -> None:
+        plan = self.store._propose(STARTUP, False, 60)
+        with patch("gnome_deck.durable.sys.stdin.isatty", return_value=True), \
+             patch("gnome_deck.durable.sys.stdout.isatty", return_value=True), \
+             patch("builtins.print"):
+            for answer, expected in (("APPLY", True), ("apply", False), ("", False)):
+                with patch("builtins.input", return_value=answer):
+                    self.assertIs(terminal_review(plan), expected)
+        self.assertEqual(self.store.snapshot()[0], 0)
+
+    def test_expired_after_prepare_cannot_be_replayed(self) -> None:
+        with patch("gnome_deck.durable.time.monotonic_ns", return_value=0):
+            plan = self.store._propose(STARTUP, False, 1)
+            self.store._prepare(plan)
+        with patch("gnome_deck.durable.time.monotonic_ns", return_value=1_000_000_000):
+            with self.assertRaisesRegex(PolicyError, "expired"):
+                self.store._apply(plan)
+        self.assertEqual(self.store.recover_interrupted(), [(plan.digest, "interrupted")])
+        self.assertEqual(self.store.snapshot()[0], 0)
+
+    def test_noncanonical_journal_mode_rejected(self) -> None:
+        db = sqlite3.connect(self.path)
+        try:
+            self.assertEqual(db.execute("PRAGMA journal_mode=WAL").fetchone()[0], "wal")
+        finally:
+            db.close()
+        with self.assertRaisesRegex(PolicyError, "journal mode"):
+            self.store.snapshot()
+
+
 if __name__ == "__main__":
     unittest.main()
