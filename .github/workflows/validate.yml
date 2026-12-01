@@ -105,3 +105,27 @@ jobs:
           } finally {
             Remove-Item -LiteralPath $snapshot -ErrorAction SilentlyContinue
           }
+      - name: Persist and inspect a real setting recovery reference without changing it
+        shell: pwsh
+        run: |
+          @'
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          from gnome_deck.manual_recovery import inspect, prepare
+          from gnome_deck.windows_settings import read_speed
+
+          before = read_speed()
+          desired = 2 if before == 1 else before - 1
+          with TemporaryDirectory() as directory:
+              path = Path(directory) / "reference.json"
+              # CI callback tests persistence only; no human approval or OS write.
+              intent = prepare(path, "ci", desired, lambda plan: plan.before == before)
+              assert intent is not None
+              result = inspect(path, "ci")
+              assert result["status"] == "original_observed"
+              assert result["record_digest"] == intent.digest
+              assert result["authorization"] == "none"
+              assert result["automatic_recovery"] is False
+          print("Native manual recovery reference validated without setting changes.")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Manual recovery reference validation failed.' }

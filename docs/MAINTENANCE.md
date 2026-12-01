@@ -30,7 +30,7 @@ An action must be a typed identifier and constrained arguments, exact target, ef
 | Routing validation | `gnome_deck/`, `tests/` |
 | Local diagnostics | Windows inventory and bounded performance capture; see helper guide and CI for validation scope |
 | Supervised action policy | In-memory and persistent simulations; independent enforcement pending |
-| Real settings adapter | Read-only pointer speed and partial Run inventory; manual batch app review; actual write adapter pending |
+| Real settings adapter | Read-only pointer speed and partial Run inventory; manual batch app review and persistent manual recovery reference; actual write adapter pending |
 | Measured graphics comparison | Offline frame-interval comparison and conservative PresentMon CSV import; live capture and automatic tuning pending |
 | Measured non-graphics comparison | Fixed-workload numeric analysis and shared Pareto helper; actual workload measurements pending |
 | Portable preferences | Strict local JSON profile resolution; manual persistence; client integration pending |
