@@ -104,6 +104,11 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual(result["preferences"], {})
         self.assertEqual(result["status"], "needs_review")
 
+    def test_empty_matching_layer_does_not_imply_preferences(self) -> None:
+        result = resolve({"schema_version": 1, "layers": [layer()]}, "game", "deck")
+        self.assertEqual(result["matched_scopes"], ["global"])
+        self.assertEqual(result["status"], "needs_review")
+
     def test_reject_duplicate_and_unselected_invalid_layers(self) -> None:
         for extra in (layer(), layer("other", prefs={"authorization": "all"}),
                       layer("other", graphics={"min_fps": True})):
