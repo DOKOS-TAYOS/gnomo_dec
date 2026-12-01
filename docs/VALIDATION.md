@@ -117,3 +117,9 @@ Added the optional Linux diagnostic snapshot, twelve synthetic regression tests,
 Baseline: `88536a33044a99856da3a70b86a6d9a07c9a81bd`. PR #14 Windows and Linux CI run 46762511351 passed structural validation, 200 unit tests on each platform and native read-only smoke tests.
 
 Added the optional Linux monitor, thirteen synthetic tests and a hosted Linux native sampling check. CPU interval arithmetic, PSI, sensor selection, missing data, bounds and interruption are covered. Check exact-head CI on both platforms before reporting a pass. Physical thermal/battery sensor readings, SteamOS acceptance, integrated workload energy and live supervised Linux execution are not established. No new runtime dependency, device mutation or route-effect change.
+
+## Phase 7C: macOS diagnostic pilot
+
+Baseline: `d3a41b0026b2fc8b3ae5dd6925f409081fff6616`. PR #15 Windows and Linux CI run 46763662809 passed structural validation, 213 tests on each platform and native read-only smoke tests.
+
+Added the optional macOS snapshot, fourteen synthetic regression tests, an indexed platform guide and six source records (two Apple Support pages rate-limited). The macOS 15 matrix adds standard hosted Intel and arm64 validation and a native snapshot smoke test; check every job on the exact PR head. Private repository macOS runs consume included compute or incur charges under the applicable GitHub plan; no billing change is made. Actual physical Mac battery/thermal measurements, translated Python execution, macOS time-series monitoring and supervised integration remain unverified. No new required runtime dependency, device mutation or route-effect change.
