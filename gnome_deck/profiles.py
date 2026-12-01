@@ -190,7 +190,8 @@ def resolve(profile: Any, application: str, device: str) -> dict[str, Any]:
         "workload_limits": workload,
         "workload_limit_sources": workload_sources,
         "conflicts": conflicts,
-        "status": "needs_review" if conflicts or not matched else "resolved_preferences",
+        "status": ("needs_review" if conflicts or not (preferences or graphics or workload)
+                   else "resolved_preferences"),
         "authorization": "none",
     }
 
