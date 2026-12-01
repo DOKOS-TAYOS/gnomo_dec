@@ -49,3 +49,11 @@ The new in-memory policy prototype and synthetic regression tests exercise exact
 Baseline: `13f04d56950f4358dcb6fc370d7aeef7e10c6c9c`. PR #3 Windows CI run 46749075217 passed structural validation, 53 unit tests and the inventory/monitor smoke tests.
 
 The new SQLite simulator accepts strict proposal data, obtains a separate trusted-host review, persists an intent before simulated execution and commits the synthetic change and final status together. Fifteen additional tests cover strict parsing, explicit review, expiry before/after preparation, stale state, replay, restart, abrupt subprocess exit, ambiguity, schema and journal mode. The full suite must pass on the current PR head. No real device changes or independent OS-enforced authorization are implemented. The crash test is a process exit, not a power-loss or filesystem fault test.
+
+## Phase 4C: native read-only setting adapter and execution boundary
+
+Baseline: `157f235368d488669c956a2ce2eafa89d0bc2298`. PR #4 Windows CI run 46750284381 passed structural validation, 68 unit tests, inventory and monitoring smoke tests.
+
+The first real setting adapter uses the documented SystemParametersInfoW getter for mouse pointer speed. It exposes read, manual plan and read-only verification only. Twelve additional regression tests cover numeric types/ranges, no-op plans, preservation of the original value, fixed native query arguments, unsupported platforms, provider failure, invalid measurements, CLI statuses and rejection of a write subcommand. Hosted Windows CI additionally checks the real native getter, a no-change plan and verification in the same runner session. See the exact PR head's CI result before reporting success.
+
+The boundary design and release gates are documented in SUPERVISED.md. No OS write, independent enforcement or actual user-session identity verification has been implemented. A matching value is not proof of a change, persistence, rollback or benefit. Physical interactive desktop, standard-user and adversarial isolation tests remain pending. No new external runtime dependencies.
