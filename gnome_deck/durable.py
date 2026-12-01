@@ -82,7 +82,9 @@ class DurableSimulator:
             raise PolicyError("Expected an existing local database")
         db = sqlite3.connect(self.path.as_uri() + "?mode=rw", uri=True, timeout=3, isolation_level=None)
         try:
-            db.execute("PRAGMA synchronous=FULL")
+            if db.execute("PRAGMA journal_mode").fetchone()[0] != "delete":
+                raise PolicyError("Expected DELETE rollback journal mode")
+            db.execute("PRAGMA synchronous=EXTRA")
             db.execute("BEGIN IMMEDIATE")
             if check_schema and db.execute("PRAGMA user_version").fetchone()[0] != SCHEMA_VERSION:
                 raise PolicyError("Unsupported database schema")
@@ -199,6 +201,7 @@ def terminal_review(plan: Plan) -> bool:
     print("SIMULATION ONLY. No Windows settings will be changed.")
     print(f"Action: {plan.action}\nBefore: {plan.before}\nAfter: {plan.after}")
     print(f"Revision: {plan.revision}\nDigest: {plan.digest}")
+    print("Approval expires after the proposal deadline; interruptions require journal review.")
     return input("Type APPLY to approve this exact synthetic change: ") == "APPLY"
 
 
