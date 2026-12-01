@@ -1,0 +1,47 @@
+name: Validate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate library and run unit tests
+        shell: pwsh
+        run: |
+          python --version
+          python -m gnome_deck validate
+          if ($LASTEXITCODE -ne 0) { throw 'Library validation failed.' }
+          python -m unittest discover -s tests -v
+          if ($LASTEXITCODE -ne 0) { throw 'Unit tests failed.' }
+      - name: Collect and validate Windows inventory
+        shell: powershell
+        run: |
+          $snapshot = Join-Path $env:RUNNER_TEMP ('gnome-deck-' + [guid]::NewGuid().ToString() + '.json')
+          try {
+            .\tools\windows\inventory.ps1 | Set-Content -LiteralPath $snapshot -Encoding UTF8
+            $summaryText = python -m gnome_deck.inventory $snapshot
+            if ($LASTEXITCODE -ne 0) { throw 'Inventory validation failed.' }
+            $summary = ($summaryText -join [Environment]::NewLine) | ConvertFrom-Json
+            foreach ($section in @('os', 'system', 'cpu')) {
+              if ($summary.sections.$section.state -ne 'observed') {
+                throw "Expected observed inventory section: $section"
+              }
+            }
+            Write-Host 'Windows inventory schema and baseline sections validated.'
+          } finally {
+            Remove-Item -LiteralPath $snapshot -ErrorAction SilentlyContinue
+          }
