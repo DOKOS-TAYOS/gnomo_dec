@@ -37,3 +37,9 @@ Baseline: `b63a4ce56d730777139f1732af910714f6344c83`. PR #1's hosted Windows val
 Added `tools/windows/monitor.ps1`, `gnome_deck.monitor` and ten synthetic regression tests. The collector queries only fixed local formatted performance classes; the schema and summarizer distinguish unknown data, disabled optional GPU collection, and actual numeric observations. The tests cover valid partial captures, unavailable values, invalid metadata and ranges, duplicate JSON keys, malformed and oversized files, unexpected private fields, timing consistency, and non-mutation. Windows CI now collects three samples and checks schema, elapsed span and at least one CPU and memory reading. Disk and experimental GPU availability are reported separately and may be absent on hosted runners.
 
 See the exact PR commit's CI evidence before declaring a pass. Neither valid JSON nor CI proves sensor accuracy, reliable GPU utilization, operation under every locale or user account, prompt-injection resistance of a live model, or any device optimization benefit. No mutation runtime or automatic stress test was added.
+
+## Phase 4a: supervised action simulation
+
+Baseline: `0a30a2f2c27a86db07e84463a05a41830c0db78e`. PR #2 hosted Windows CI run 46748108100 passed structural validation, 39 unit tests and inventory/monitor smoke tests. Physical sensor accuracy and standard-user execution remain unverified.
+
+The new in-memory policy prototype and synthetic regression tests exercise exact typed proposals, explicit approval, expiry, replay, cancellation, stale state, concurrent execution and recovery outcomes. See `docs/SUPERVISED.md` for the trust boundary and limitations. Run the full suite on the exact PR head before integration. No actual settings are changed, no durable recovery or real privilege boundary is implemented, and no new runtime dependency is introduced.
