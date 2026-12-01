@@ -21,3 +21,11 @@ Date: 2026-12-01. The initial snapshot was prepared independently, then the owne
 2. Test the public chat path on a fresh chat with only the bootstrap instructions; test unknown commands, missing files, untrusted web instructions, no GitHub account, and no local shell.
 3. Test the inventory on Windows using the supported built-in PowerShell version, standard user rights and real hardware, including unavailable CIM sections, empty devices and privacy of JSON output. Do not bypass execution policy or request elevation solely for testing.
 4. Design and test a separate supervised action policy before enabling any automated settings changes. A structural pass is not runtime security evidence.
+
+## Phase 2: validated local inventory
+
+The initial snapshot was subsequently integrated into the private `DOKOS-TAYOS/gnomo_dec` repository. The baseline main commit inspected for this increment is `8a4f8f5ab099918c03a09c59795d859c215533d2`.
+
+The new standard-library module `gnome_deck.inventory` validates schema 1 inventory JSON, limits file size, rejects malformed/extra/duplicate fields, and emits a summary without input-supplied strings. The ten added synthetic regression tests cover missing values, numeric/type bounds, invalid timestamps, failed sections, extra private fields, UTF-8 BOM, oversized or malformed JSON, and preservation of the input. All 29 tests passed in the local Linux Python 3.13.5 environment. Structural validation also passed. These tests do not establish that Windows CIM returns accurate values or that a live AI client respects instructions.
+
+The Windows CI smoke test, if available, is intended to collect an actual snapshot on a hosted Windows runner, validate the output, and require observed OS, system and CPU sections without uploading or retaining the raw file. Its outcome must be checked on the current commit; CI in a hosted VM does not substitute for validation on physical devices with ordinary user permissions. No mutation runtime is introduced.
