@@ -50,4 +50,33 @@ For application transfer, preserve goals and constraints, not incompatible confi
 
 ## Validation scope
 
-Synthetic tests cover fixed getter arguments and returned sizes, architecture/translation classification, malformed and ambiguous battery output, missing values and privacy. The macOS CI matrix uses standard hosted macOS 15 arm64 and Intel labels, whose availability and usage terms are documented by GitHub. [S-MAC-CI] Check the actual job conclusions and logs. Hosted machines are not physical MacBook acceptance; the battery may be unavailable, and a native ARM runner does not establish real Rosetta behavior. The optional battery command can be tested for safe handling of missing hardware, not battery accuracy. Physical acceptance, translated Python execution, time-series monitoring, hardware sensors, supervised execution and automatic writes remain outside the pilot.
+Synthetic tests cover fixed getter arguments and returned sizes, architecture/translation classification, malformed and ambiguous battery output, missing values and privacy. The macOS CI matrix uses standard hosted macOS 15 arm64 and Intel labels, whose availability and usage terms are documented by GitHub. [S-MAC-CI] Check the actual job conclusions and logs. Hosted machines are not physical MacBook acceptance; the battery may be unavailable, and a native ARM runner does not establish real Rosetta behavior. The optional battery command can be tested for safe handling of missing hardware, not battery accuracy. Physical acceptance, translated Python execution, hardware sensors, supervised execution and automatic writes remain outside the pilot.
+
+
+## Short performance sampling
+
+After verifying the actual target, agree on the workload, number of samples (1–30), sleep interval (1–10 seconds) and whether battery collection is needed. With Python already available, run the reviewed helper from the trusted repository root as the ordinary user:
+
+```text
+python3 -m gnome_deck.macos_monitor --samples 6 --interval 2
+```
+
+Add `--battery` only with separate consent for battery readings. The helper does not launch a workload, use privileged power/thermal tools, change settings, persist data or transmit output. Each iteration sleeps once and then reads sequentially; actual elapsed time includes read overhead and is not guaranteed to equal sample count times interval. The fixed native subprocesses each have a five-second timeout; the caller must enforce a separate overall process timeout, and the operator can interrupt. Do not retry with elevated privileges if a metric is missing.
+
+| Metric | Interpretation |
+|---|---|
+| cpu_active_percent | Aggregate user, system and nice CPU ticks as a percentage of all four CPU-state tick deltas |
+| memory_free_pages_bytes | vm_stat Pages free multiplied by the reported page size; not all reclaimable or available memory |
+| memory_wired_bytes | vm_stat Pages wired down multiplied by page size; nonpageable memory |
+| memory_compressor_bytes | vm_stat Pages occupied by compressor multiplied by page size; physical storage occupied by compressed data, not uncompressed logical size |
+| battery_percent | Reported charge of a single recognized present internal battery; opt-in |
+
+The CPU reader uses the native Mach host_statistics interface with HOST_CPU_LOAD_INFO and four unsigned 32-bit counters in user/system/idle/nice order. It releases the acquired host send right in the calling task after each read. A failed native call, unexpected result count or unsuccessful release yields unknown. Compute the ratio over consecutive observations, using the initial read before the first sleep. Nonpositive total delta, decreasing counters (possible wrap/reset) or missing observations invalidate the interval. No wrapping correction or interpolation is assumed. The counter ratio is aggregate time, not per-process utilization, frequency, performance-core load or energy. [S-MAC-HOST-INFO] [S-MAC-CPU-STATES]
+
+The memory reader invokes only /usr/bin/vm_stat without arguments, using the same fixed locale/environment policy as the battery getter. It parses one snapshot with a 4096 or 16384 byte page size, as supported by this pilot, and three named nonnegative integer page counts. It rejects duplicate or malformed selected fields, unrecognized page sizes and repeated snapshot headers; other fields are ignored. The 16 KiB parser limit applies after capture from the trusted native command, not to subprocess allocation itself. Memory metrics describe distinct counters, not a complete disjoint partition of physical memory. Do not sum them to derive memory usage, available memory or memory pressure. Verify semantics for the installed OS and use Activity Monitor for the actual pressure trend. The compressor metric is optional because output labels may vary. [S-MAC-VM-STAT] [S-MAC-VM-COUNTERS] [S-MAC-VM-MANUAL]
+
+The existing opt-in pmset battery getter is reused without collecting private labels, battery IDs, charging history or time remaining. The result also reports counts of AC, battery and unknown power-source observations, not time spent on each source. A source change may compromise experimental comparability. Do not turn battery percentage changes into watts, joules or workload energy, nor assume a battery is present in a desktop/VM. No reliable cross-architecture unprivileged physical power or temperature metric is implemented in this pilot.
+
+The schema-1 result contains platform, scope, sample_count, requested_interval_seconds, elapsed_ms, battery_requested, power_source_counts (null unless requested), metrics and authorization none. Each metric has state (observed, partial, unavailable or not_requested), observed_samples, missing_samples, min, mean and max; empty statistics are null. The arithmetic mean is unweighted, samples are sequential and sampled maxima are not continuous peaks. Zero is distinct from unknown. The shared summary helper also serves Linux; platform-specific counter definitions must not be conflated. The algorithm is linear in sample count and bounded accepted input size. Output excludes raw counters, paths and labels. Exit 2 indicates invalid arguments, unsupported platform or interruption; exit 0 does not imply all measurements are available. Review results before sharing.
+
+Hosted macOS CI on both architectures exercises native CPU and memory reads with battery collection disabled. Synthetic tests cover ABI arguments, host-port release, wrap/reset rejection, both supported page sizes, unavailable metrics and opt-in battery summary; actual physical battery behavior, power, temperatures, translated execution and supervised client integration remain unverified. No new required dependencies or device-write authority.
