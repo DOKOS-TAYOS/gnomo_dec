@@ -70,3 +70,19 @@ Top-level fields are `schema_version`, `requested_samples`, `interval_seconds`, 
 CIM counters are provider-calculated and queried sequentially; do not infer synchronized measurements or exact provider sampling windows. The optional GPU value may be incomplete or unreliable even when numeric. Compare with native/vendor telemetry on the actual device. Temperatures, clocks, power, disk latency, per-core saturation and frame times are not measured by this script.
 
 The Python summarizer rejects extra fields, duplicate keys, invalid ranges, inconsistent sample counts, non-increasing elapsed times and input over 64 KiB. It emits only sample count, configured delay, elapsed time, sample span and per-metric observation counts/minimum/arithmetic mean/maximum; unavailable statistics remain null. It does not claim statistical significance, estimate time-weighted means or diagnose a bottleneck. Exit status 2 indicates invalid or unreadable input. Review before sharing. Unit tests use synthetic data, and CI includes a hosted Windows smoke test; physical hardware and GPU accuracy require separate verification.
+
+## Read and verify a real setting: mouse pointer speed
+
+With Python 3.10+ already available, the optional module uses the documented Windows SystemParametersInfoW getter for the calling session. It loads the system DLL from the Windows system directory and exposes no setter, shell command or registry editing interface. Do not install Python solely for this purpose without the software-security review. Confirm the target and current interactive user session, then obtain explicit read-only consent. Do not run as administrator, a service or in a different user's session merely to obtain a reading.
+
+From the repository root:
+
+```text
+python -m gnome_deck.windows_settings read
+python -m gnome_deck.windows_settings plan 12
+python -m gnome_deck.windows_settings verify 12
+```
+
+12 is illustrative, not a recommended speed. The plan preserves the observed original value as the rollback reference and grants no authorization. Review the consequences, retain the original value locally with consent, and reread before any manual change to detect stale advice. The user performs the change in Windows Settings using the indexed Windows setup guide; run verify afterwards with separate or explicitly scoped collection consent. To undo, the user restores the recorded original value and verifies it in the same session. If the setting is unavailable, the value does not match or the target/session is uncertain, stop rather than guessing or automatically writing. Exit 2 means invalid/unavailable input or reading; exit 3 means the observed value differs from the expected one. A match is not proof of causation, persistence or improved usability. No identifiers are collected and no telemetry is uploaded.
+
+The adapter does not independently authenticate the user, check device ownership or prove that a shell runs in the intended desktop session. CI tests the native getter in its hosted Windows session, not a user's physical desktop. No real setting is changed during CI.

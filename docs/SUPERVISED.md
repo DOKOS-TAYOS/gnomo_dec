@@ -78,3 +78,32 @@ If a process stops after preparation, the next operator must inspect status and 
 A separate process exit during a transaction, reopening, strict proposal validation, concurrent revision change, expired decisions and recovery ambiguity are covered by regression tests. Power-loss tests, hostile same-user access, actual independent approval enforcement, OS-adapter recovery and device testing remain outside this increment. CLI examples are illustrative; consult CI for test execution evidence.
 
 References: [Python sqlite3 (3.10)](https://docs.python.org/3.10/library/sqlite3.html), [SQLite atomic commit](https://www.sqlite.org/atomiccommit.html), [SQLite PRAGMA synchronous and journal mode](https://www.sqlite.org/pragma.html). These references describe mechanisms, not a vulnerability assessment or certification of this prototype.
+
+## Execution boundary and first real reader (phase 4C)
+
+Keep the normal chat, remote model and any agent with untrusted input outside the trusted execution boundary. A proposal is data, never a command or approval. The first actual setting adapter, `gnome_deck.windows_settings`, only queries the system pointer-speed preference and compares values. Its fixed getter takes no caller-controlled API identifiers, paths, commands or registry keys. Its plans grant no permission, and verification never writes. This is a read-only implementation, not a sandbox or a privilege broker.
+
+### Deployment profiles
+
+| Profile | Permitted implementation | Enforcement |
+|---|---|---|
+| Chat only | Advice and user-performed changes | No device access |
+| Local reader | Individually consented, bounded reads; user-performed changes | Client and OS must constrain permissions; no mutation adapter |
+| Future supervised writer | Individually approved typed operations | Independent trusted review and restricted writer, not available |
+| Future bounded autonomy | Preauthorized low-risk allowlist | Independently enforced scope, durable recovery and stop capability, not available |
+
+Do not give an untrusted agent the operator's unrestricted terminal, the operator approval surface, writable executor code or access to the private recovery database. A separate process, local port, digest, CLI prompt or SQLite transaction alone does not enforce isolation between processes running with equivalent privileges. If a client cannot establish the restriction, fall back to manual advice or authorized reads. Do not require administrator privileges for a current-user preference.
+
+### Contract for a future writer
+
+1. The proposing side can submit a bounded typed request only; never free-form shell, registry paths, DLL names, URLs or approval claims. The trusted executor chooses the implementation from a fixed action registry.
+2. The trusted side establishes the target device, user and interactive session, OS build, management restrictions, actual old value, desired value, risk and recovery method. Approval binds the exact operation, target, original/desired values, executor revision and expiration. No secret from the operator is passed back to the proposer.
+3. Enforce access separation outside the model: the proposing process must lack the capability to invoke the write independently, modify the trusted program or journal, or synthesize the operator's input. Choose an OS/client-supported boundary and test it before enabling writes; a terminal confirmation in the same privilege domain is insufficient.
+4. Save the minimal private recovery intent before a write; verify the original value immediately before execution. Native state changes and SQLite cannot be committed together. After interruption, distinguish known outcomes from ambiguous state and require manual recovery rather than silently replaying.
+5. Verify the resulting value and relevant user-visible behavior. Stop on mismatch, managed policy, concurrent change, unknown target or recovery ambiguity. Do not claim a rollback is safe when an external process could have changed the same setting.
+
+### Release gate for actual mutations
+
+In a disposable Windows environment, prove that the proposing side cannot write directly, forge approval or change the trusted artifacts; demonstrate rejection of stale plans, wrong targets, expired/replayed approvals, malformed requests and unexpected privileges. Inject failures before intent, between intent and OS write, after write and before final recording, and during recovery. Confirm conservative handling of concurrent external changes, permission denial and session transitions. Test a genuine standard-user desktop and compare the documented GUI state before/after/undo. Record which restrictions are actually enforced by the host rather than assumed. Do not widen routing effects or ship a mutation command until those gates are met.
+
+The pointer-speed pilot uses a documented, bounded numeric value with a reversible user-facing control. It does not imply that startup entries, services, drivers, power settings or application configuration share the same semantics. See the [Windows helper guide](../tools/windows/README.md) for read/plan/verify and the indexed Windows setup guide for manual changes. Startup/background configuration remains a priority for later adapters, with separate action-specific compatibility and recovery review.

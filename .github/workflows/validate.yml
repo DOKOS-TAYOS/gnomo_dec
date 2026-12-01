@@ -67,3 +67,23 @@ jobs:
           } finally {
             Remove-Item -LiteralPath $trace -ErrorAction SilentlyContinue
           }
+      - name: Read and verify Windows pointer speed without changing it
+        shell: pwsh
+        run: |
+          $raw = python -m gnome_deck.windows_settings read
+          if ($LASTEXITCODE -ne 0) { throw 'Native setting read failed.' }
+          $reading = ($raw -join [Environment]::NewLine) | ConvertFrom-Json
+          if ($reading.setting -ne 'windows.mouse.pointer_speed' -or
+              $reading.observed -lt 1 -or $reading.observed -gt 20) {
+            throw 'Unexpected native setting reading.'
+          }
+          $raw = python -m gnome_deck.windows_settings plan $reading.observed
+          if ($LASTEXITCODE -ne 0) { throw 'Manual plan failed.' }
+          $plan = ($raw -join [Environment]::NewLine) | ConvertFrom-Json
+          if ($plan.authorization -ne 'none' -or $plan.effect -ne 'manual_advice' -or
+              $plan.status -ne 'no_change_needed') { throw 'Unexpected plan.' }
+          $raw = python -m gnome_deck.windows_settings verify $reading.observed
+          if ($LASTEXITCODE -ne 0) { throw 'Setting verification failed.' }
+          $result = ($raw -join [Environment]::NewLine) | ConvertFrom-Json
+          if ($result.status -ne 'matches_expected') { throw 'Unexpected verification.' }
+          Write-Host 'Native read-only setting adapter validated.'

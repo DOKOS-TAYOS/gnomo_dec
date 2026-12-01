@@ -10,3 +10,11 @@ Start with OS edition, version and build, device model, architecture, expected u
 - **Energy and responsiveness:** measure the actual workload before adjusting power modes; higher power may increase heat, noise and battery drain. Choose reversible settings and verify.
 
 When a menu is absent, re-check OS build, language and app type. Ask for a redacted screenshot only if needed. Avoid registry edits unless a future validated workflow supports a specific, reversible, authorized change.
+
+## Pointer speed: first native setting adapter
+
+Windows exposes a system pointer-speed preference from 1 to 20 through the documented read-only SPI_GETMOUSESPEED operation. This is not mouse DPI, raw input sensitivity or an application-specific setting. It does not imply a performance gain. Ask about comfort and accessibility; do not impose a universal value. With an already available Python installation and explicit permission, the optional adapter can read the original value and verify a user-performed change. [S-MOUSE-SPI]
+
+Windows 11: Settings > Bluetooth & devices > Mouse > Mouse pointer speed. Windows 10: Settings > Devices > Mouse > Cursor speed. Confirm the installed version, language and accessibility requirements before giving exact instructions. Keep the original value, adjust the slider manually and reread the setting; restore the original value if the user dislikes the result. A GUI may not display every numeric value, so do not equate an unlabeled slider position to an exact number without verification. Raw-input games may ignore this setting. [S-MOUSE-SETTINGS]
+
+See `tools/windows/README.md` for the optional read/plan/verify commands and limitations. No device-write command is provided.
