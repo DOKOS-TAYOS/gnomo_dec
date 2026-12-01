@@ -1,6 +1,6 @@
 # Optional local bootstrap
 
-This workflow is for a user-selected real device and a compatible local agent. It is not a script and never grants permissions itself. For chat-only help no bootstrap is needed.
+This workflow is for a user-selected real device and a compatible local agent. It is not a script and never grants permissions itself. For chat-only help no local bootstrap is needed. Use the [capability preflight](docs/CAPABILITIES.md) to establish actual target access and the narrowest applicable permissions before proposing any read.
 
 1. Ask only for missing essential information: target device, user authority (owned/managed), purpose, desired mode, access to a local shell, and privacy preferences. Verify the shell is on the intended machine, not a cloud sandbox or remote server; do not infer this from the client's brand. On managed systems respect administrator policy.
 2. Start in consultative mode. If native read-only commands suffice, do not download anything. If repository tools are necessary, explain why, identify the verified public repository and reviewed revision, and obtain consent. Download the source archive or clone into a user-approved location, with ordinary privileges. No account or personal fork is necessary for a public repository. Verify the source and revision; inspect any scripts before execution. If source integrity cannot be established, stop. Do not pipe online content into a shell, disable signature checks or change execution policy to bypass protections.

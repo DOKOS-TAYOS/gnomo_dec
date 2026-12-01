@@ -87,3 +87,9 @@ Added the fixed-workload comparator, common Pareto/spread helpers shared with th
 Baseline: `73a46a77b8b29f428d096984d88bc92608db3e0d`. PR #9 Windows CI run 46756240479 passed structural validation, 138 unit tests and the read-only Windows smoke tests.
 
 Added the optional `gnome_deck.profiles` module and sixteen synthetic regression tests covering scoped inheritance, independent preference conflicts, strictest applicable limits, transfer, provenance categories, absent preferences, explicit quality requirements, strict schema/aliases, duplicate keys, bounds, non-mutation and CLI behavior. The user guide and indexed application/interaction instructions link to the profile contract. Check exact-head CI before claiming a pass. Manual file persistence, not automatic profile storage, is provided. No OS mutation, new dependency, independent authorization, actual cross-provider integration or user-session acceptance is established.
+
+## Phase 6A: assistant capabilities and execution modes
+
+Baseline: `f6124dde8cc73db87784b09a1e36d5379fd93e04`. PR #10 Windows CI run 46757350887 passed structural validation, 154 unit tests and the read-only Windows smoke tests.
+
+Added the provider-independent capability preflight, optional `gnome_deck.capabilities` report evaluator, six official provider references and thirteen synthetic regression tests covering default unknown states, target mismatch, route ceilings, mode selection, missing read capabilities, denial of authority, unsupported writes, strict inputs and invariant no authorization. Full suite and native Windows checks must pass on the exact PR head. No automatic environment probing, live assistant interoperability, device-write adapter or independent OS isolation is established. No new external dependency or widened route effect.
