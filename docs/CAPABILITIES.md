@@ -85,3 +85,5 @@ Every response has authorization none and execution_permitted false. Exit 2 mean
 For developers evaluating independent proposer isolation, see [the optional laboratory](ISOLATION.md). Use an already available supported environment and independently check all host-control channels. Its offline Sandbox profile is not a deployment mechanism for network-dependent assistants. The capability evaluator does not attest or enable that boundary.
 
 The Linux/SteamOS diagnostic pilot is documented in the indexed `linux_steamos` guide. The operator can perform that bounded snapshot manually. The existing report evaluator remains Windows-only for supervised device reads; do not infer a supported agent-side Linux read from the availability of the operator-run helper.
+
+The indexed macOS guide likewise provides an operator-run diagnostic pilot. The generic report evaluator still selects supervised reads only on Windows; a Mac snapshot does not establish a supported agent-side read or write.
