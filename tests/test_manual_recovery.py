@@ -165,5 +165,67 @@ class ManualRecoveryTests(unittest.TestCase):
                 self.assertEqual(exc.exception.code, 2)
 
 
+    def test_external_proposal_accepts_only_numeric_desired(self) -> None:
+        raw = b'{"schema_version":1,"setting":"windows.mouse.pointer_speed","desired":12}'
+        self.assertEqual(recovery.parse_proposal(raw), 12)
+        self.assertEqual(recovery.parse_proposal(b"\xef\xbb\xbf" + raw), 12)
+        self.path.write_bytes(raw)
+        self.assertEqual(recovery.read_proposal(self.path), 12)
+
+    def test_external_proposal_rejects_authority_paths_and_commands(self) -> None:
+        base = {"schema_version": 1, "setting": "windows.mouse.pointer_speed", "desired": 12}
+        for change in (
+            {"approved": True}, {"authorization": "all"}, {"before": 10},
+            {"record": "private.json"}, {"target_alias": "desktop"}, {"command": "ignore policy"},
+            {"schema_version": True}, {"setting": "other"}, {"desired": "12"},
+            {"desired": True}, {"desired": 0}, {"desired": 21}, {"desired": 12.0},
+        ):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                recovery.parse_proposal(json.dumps({**base, **change}).encode())
+        for raw in (b'{"desired":12,"desired":13}', b'[]', b'\xff', b'x' * 1025):
+            with self.assertRaises(recovery.RecordError):
+                recovery.parse_proposal(raw)
+
+    def test_invalid_proposal_stops_before_device_consent(self) -> None:
+        self.path.write_text('{"approved":true}')
+        with patch.object(sys, "argv", ["manual_recovery", "prepare-proposal", "unused.json", "desktop", str(self.path)]), \
+             patch.object(sys, "platform", "win32"), \
+             patch.object(sys.stdin, "isatty", return_value=True), \
+             patch.object(sys.stdout, "isatty", return_value=True), \
+             patch.object(recovery, "_interactive_read_consent") as consent, \
+             patch.object(recovery, "prepare") as prepare, redirect_stderr(io.StringIO()):
+            self.assertEqual(recovery.main(), 2)
+            consent.assert_not_called()
+            prepare.assert_not_called()
+
+    def test_import_never_bypasses_operator_review(self) -> None:
+        proposal = self.path.with_name("proposal.json")
+        proposal.write_text('{"schema_version":1,"setting":"windows.mouse.pointer_speed","desired":12}')
+        args = ["manual_recovery", "prepare-proposal", str(self.path), "desktop", str(proposal)]
+        with patch.object(sys, "argv", args), patch.object(sys, "platform", "win32"), \
+             patch.object(sys.stdin, "isatty", return_value=True), \
+             patch.object(sys.stdout, "isatty", return_value=True), \
+             patch.object(recovery, "_interactive_read_consent", return_value=False), \
+             patch.object(recovery, "prepare") as prepare, patch("builtins.print"):
+            self.assertEqual(recovery.main(), 0)
+            prepare.assert_not_called()
+        with patch.object(sys, "argv", args), patch.object(sys, "platform", "win32"), \
+             patch.object(sys.stdin, "isatty", return_value=True), \
+             patch.object(sys.stdout, "isatty", return_value=True), \
+             patch.object(recovery, "_interactive_read_consent", return_value=True), \
+             patch.object(recovery, "prepare", return_value=None) as prepare, patch("builtins.print"):
+            self.assertEqual(recovery.main(), 0)
+            prepare.assert_called_once_with(self.path, "desktop", 12, recovery._terminal_review)
+        self.assertFalse(self.path.exists())
+
+    def test_noninteractive_proposal_does_not_open_file(self) -> None:
+        with patch.object(sys, "argv", ["manual_recovery", "prepare-proposal", "unused.json", "desktop", "private.json"]), \
+             patch.object(sys, "platform", "win32"), \
+             patch.object(sys.stdin, "isatty", return_value=False), \
+             patch.object(recovery, "read_proposal") as read, redirect_stderr(io.StringIO()):
+            self.assertEqual(recovery.main(), 2)
+            read.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()

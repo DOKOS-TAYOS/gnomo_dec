@@ -40,6 +40,8 @@ The optional [local preference profiles](docs/PROFILES.md) preserve user-reviewe
 
 The [assistant capability preflight](docs/CAPABILITIES.md) covers ChatGPT, Claude, Codex, Claude Code and other assistants. Its optional deterministic evaluator distinguishes trusted instruction access, actual target, supported read tools, bounded collection, output handling and requested mode. It never grants execution permission.
 
+The optional [proposer isolation laboratory](docs/ISOLATION.md) provides a disconnected native Windows Sandbox profile and a strict external proposal import into the manual recovery workflow. It requires separate host/guest acceptance before any claim of effective isolation. No sandbox installation or actual writer is included.
+
 ## Repository map
 
 `AGENTS.md` is the authoritative router. `info_for_ai/` contains indexed workflow instructions, `knowledge/` contains reusable reference guides and source records, `docs/` describes usage and development, `gnome_deck/` contains the deterministic route validator, `tools/` contains optional local helpers, and `tests/` contains regression tests. User profiles and raw diagnostics are not public repository content.
