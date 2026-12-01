@@ -44,6 +44,8 @@ The optional [proposer isolation laboratory](docs/ISOLATION.md) provides a disco
 
 The optional [Linux and SteamOS diagnostic baseline](knowledge/guides/linux_steamos.md) collects minimal CPU and memory information from the calling Linux environment using the standard library. The optional short monitor adds aggregate CPU activity, memory pressure and explicitly selected thermal-zone/battery readings with compact local summaries. The guide supports manual preference transfer to SteamOS and reuse of the offline comparators. Hosted Linux CI is not physical Steam Deck acceptance; supervised Linux reads and automatic writes remain unsupported.
 
+The optional [macOS diagnostic baseline](knowledge/guides/macos.md) reads CPU counts, memory capacity, architecture and current-process Rosetta status with an opt-in battery snapshot. Native macOS CI covers Intel and Apple silicon environments; physical devices, translated Python and actual battery acceptance require further validation. No supervised macOS reads or automatic writes are enabled.
+
 ## Repository map
 
 `AGENTS.md` is the authoritative router. `info_for_ai/` contains indexed workflow instructions, `knowledge/` contains reusable reference guides and source records, `docs/` describes usage and development, `gnome_deck/` contains the deterministic route validator, `tools/` contains optional local helpers, and `tests/` contains regression tests. User profiles and raw diagnostics are not public repository content.
