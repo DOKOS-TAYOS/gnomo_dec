@@ -48,3 +48,7 @@ S-PYTHON-CPU,Python documentation,Operating system interfaces,https://docs.pytho
 S-DECK-LCD,Valve,Steam Deck LCD technical specifications,https://www.steamdeck.com/en/tech/deck,2026-12-01,read,Display and battery and memory specifications
 S-DECK-OLED,Valve,Steam Deck OLED technical specifications,https://www.steamdeck.com/en/tech/oled,2026-12-01,read,Display and battery and memory specifications
 S-DECK-COMPAT,Valve,Steam Deck and Steam Machine Compatibility Review,https://partner.steamgames.com/doc/steamhardware/compat,2026-12-01,read,Target-specific compatibility and Proton requirements
+S-LINUX-CPU,Linux kernel documentation,The proc Filesystem aggregate CPU counters,https://docs.kernel.org/filesystems/proc.html,2026-12-01,read,Aggregate CPU tick meanings and iowait caveats
+S-LINUX-PSI,Linux kernel documentation,Pressure Stall Information,https://docs.kernel.org/accounting/psi.html,2026-12-01,read,Memory some avg10 and optional pressure interfaces
+S-LINUX-THERMAL,Linux kernel documentation,Generic thermal sysfs interface,https://docs.kernel.org/driver-api/thermal/sysfs-api.html,2026-12-01,read,Thermal zone interface; confirm driver-specific sensor identity
+S-LINUX-POWER,Linux kernel documentation,Linux power supply class,https://docs.kernel.org/power/power_supply_class.html,2026-12-01,read,Optional battery attributes and units; verify driver semantics
