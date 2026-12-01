@@ -28,6 +28,8 @@ python -m unittest discover -s tests -v
 
 Optional [Windows diagnostics](tools/windows/README.md) include a read-only hardware inventory, a short performance capture and local numeric summaries. They use built-in CIM providers and Python's standard library when a summary is needed. Inspect the scripts and authorize each capture on the target device; do not elevate or change settings merely to collect telemetry. Hosted Windows CI checks collection and format, but physical hardware and ordinary-user execution require separate testing.
 
+A developer-only [supervised action policy simulator](docs/SUPERVISED.md) exercises approval, expiry, state checks and rollback on synthetic in-memory preferences. It cannot change Windows settings and is not an authorization boundary for an AI agent.
+
 ## Repository map
 
 `AGENTS.md` is the authoritative router. `info_for_ai/` contains indexed workflow instructions, `knowledge/` contains reusable reference guides and source records, `docs/` describes usage and development, `gnome_deck/` contains the deterministic route validator, `tools/` contains optional local helpers, and `tests/` contains regression tests. User profiles and raw diagnostics are not public repository content.
