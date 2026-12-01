@@ -105,3 +105,9 @@ Added the optional `gnome_deck.manual_recovery` module for a reviewed pointer-sp
 Baseline: `6b91da5cf9304d15a770fe3da074c259fb035065`. PR #12 Windows CI run 46759702008 passed structural validation, 182 unit tests and the read-only Windows smoke tests.
 
 Added the optional disconnected Windows Sandbox profile, manual host/guest acceptance protocol, strict pointer-speed proposal import and six additional regression tests covering the fixed profile, proposal schema, rejection of authority/paths/commands, invalid data before consent, separate review and noninteractive rejection. Three official Microsoft references document the underlying native feature. Check exact-head CI before reporting a pass. The tests do not start a virtual machine or establish effective isolation; no actual guest, real-agent deployment, writer, or new mandatory dependency is implemented. No installation or policy change is authorized by the laboratory.
+
+## Phase 7A: Linux/SteamOS diagnostic pilot
+
+Baseline: `1a2712f53a8cac420a6160f182484741d3ef1c86`. PR #13 Windows CI run 46761121438 passed structural validation, 188 unit tests and the read-only Windows smoke tests.
+
+Added the optional Linux diagnostic snapshot, twelve synthetic regression tests, an indexed SteamOS transfer guide and six primary source references. The new hosted Linux job runs structural validation, all unit tests and a native snapshot smoke check; the Windows job is unchanged. Check both jobs on the exact PR head before claiming results. No physical SteamOS test, supervised Linux integration, capture adapter, device write, package installation or extra runtime dependency is established. The snapshot reports the calling environment, not authenticated hardware identity.

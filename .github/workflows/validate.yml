@@ -129,3 +129,41 @@ jobs:
           print("Native manual recovery reference validated without setting changes.")
           '@ | python -
           if ($LASTEXITCODE -ne 0) { throw 'Manual recovery reference validation failed.' }
+
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate library and run unit tests
+        shell: bash
+        run: |
+          python --version
+          python -m gnome_deck validate
+          python -m unittest discover -s tests -v
+      - name: Validate native Linux snapshot
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          import subprocess
+          import sys
+
+          raw = subprocess.check_output(
+              [sys.executable, "-m", "gnome_deck.linux_diagnostics"], timeout=10
+          )
+          result = json.loads(raw)
+          assert result["schema_version"] == 1
+          assert result["platform"] == "linux"
+          assert result["scope"] == "calling_environment"
+          assert result["distribution"] == "other_linux"
+          assert result["authorization"] == "none"
+          assert 0 < result["logical_cpus_in_affinity"] <= result["logical_cpus_reported"]
+          assert 0 < result["memory_total_bytes"]
+          assert 0 <= result["memory_available_bytes"] <= result["memory_total_bytes"]
+          assert 0 <= result["swap_free_bytes"] <= result["swap_total_bytes"]
+          print("Native Linux snapshot validated without settings changes.")
+          PY
