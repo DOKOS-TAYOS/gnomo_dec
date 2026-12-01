@@ -35,6 +35,7 @@ An action must be a typed identifier and constrained arguments, exact target, ef
 | Measured non-graphics comparison | Fixed-workload numeric analysis and shared Pareto helper; actual workload measurements pending |
 | Portable preferences | Strict local JSON profile resolution; manual persistence; client integration pending |
 | Assistant capabilities | Provider-independent preflight and deterministic report evaluation; live client integration pending |
+| Proposer isolation | Disconnected Windows Sandbox lab profile, typed manual proposal import and acceptance procedure; effective boundary unverified |
 | End-to-end clients and automatic tuning | Pending implementation and testing |
 
 The canonical remote is DOKOS-TAYOS/gnomo_dec. Verify branch, conflicts, protections and CI before subsequent integration. Public-reference access depends on repository visibility; do not make a private repository public without owner authorization.
