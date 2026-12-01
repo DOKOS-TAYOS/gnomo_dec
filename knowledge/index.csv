@@ -5,3 +5,4 @@ gaming,guides/gaming.md,Game/application tuning and transfer principles
 security,guides/security.md,Source verification and installation safety
 tool_catalog,guides/tools.md,Native and optional tool selection
 linux_steamos,guides/linux_steamos.md,Linux snapshot and SteamOS manual transfer baseline
+macos,guides/macos.md,macOS native snapshot and manual transfer baseline
