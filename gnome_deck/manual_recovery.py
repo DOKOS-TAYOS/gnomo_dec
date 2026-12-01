@@ -21,6 +21,7 @@ from typing import Any
 from .windows_settings import SETTING, SettingError, read_speed, validate_speed
 
 MAX_BYTES = 4096
+MAX_PROPOSAL_BYTES = 1024
 REVIEW_SECONDS = 120
 ALIAS = re.compile(r"[a-z0-9][a-z0-9_-]{0,47}", re.ASCII)
 NONCE = re.compile(r"[0-9a-f]{32}", re.ASCII)
@@ -58,6 +59,33 @@ def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
             raise RecordError("Duplicate record field")
         result[key] = value
     return result
+
+
+def parse_proposal(raw: bytes) -> int:
+    """Accept only a fixed setting and desired value, not authority or paths."""
+    if len(raw) > MAX_PROPOSAL_BYTES:
+        raise RecordError("Proposal exceeds size limit")
+    try:
+        data = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=_unique)
+    except (UnicodeError, RecursionError, ValueError):
+        raise RecordError("Malformed or duplicate-key proposal JSON") from None
+    if (
+        not isinstance(data, dict)
+        or data.keys() != {"schema_version", "setting", "desired"}
+        or type(data["schema_version"]) is not int
+        or data["schema_version"] != 1
+        or data["setting"] != SETTING
+    ):
+        raise RecordError("Unsupported proposal")
+    return validate_speed(data["desired"])
+
+
+def read_proposal(path: Path) -> int:
+    """The trusted operator selects the file; the proposal never selects paths."""
+    if path.is_symlink() or not path.is_file():
+        raise RecordError("Expected a regular local proposal file")
+    with path.open("rb") as stream:
+        return parse_proposal(stream.read(MAX_PROPOSAL_BYTES + 1))
 
 
 def read_record(path: Path) -> Intent:
@@ -175,6 +203,10 @@ def main() -> int:
     create.add_argument("record", type=Path)
     create.add_argument("target_alias")
     create.add_argument("desired", type=int)
+    imported = commands.add_parser("prepare-proposal")
+    imported.add_argument("record", type=Path)
+    imported.add_argument("target_alias")
+    imported.add_argument("proposal", type=Path)
     observe = commands.add_parser("inspect")
     observe.add_argument("record", type=Path)
     observe.add_argument("target_alias")
@@ -182,13 +214,18 @@ def main() -> int:
     try:
         if sys.platform != "win32":
             raise RecordError("Windows is required")
+        desired: int | None = None
         if args.command == "prepare":
-            validate_speed(args.desired)
+            desired = validate_speed(args.desired)
+        elif args.command == "prepare-proposal":
+            if not sys.stdin.isatty() or not sys.stdout.isatty():
+                raise RecordError("Interactive operator terminal required")
+            desired = read_proposal(args.proposal)
         if not _interactive_read_consent(args.target_alias):
             print("Declined. No record or setting changed.")
             return 0
-        if args.command == "prepare":
-            intent = prepare(args.record, args.target_alias, args.desired, _terminal_review)
+        if desired is not None:
+            intent = prepare(args.record, args.target_alias, desired, _terminal_review)
             if intent is None:
                 print("Declined. No record or setting changed.")
                 return 0
