@@ -43,3 +43,9 @@ See the exact PR commit's CI evidence before declaring a pass. Neither valid JSO
 Baseline: `0a30a2f2c27a86db07e84463a05a41830c0db78e`. PR #2 hosted Windows CI run 46748108100 passed structural validation, 39 unit tests and inventory/monitor smoke tests. Physical sensor accuracy and standard-user execution remain unverified.
 
 The new in-memory policy prototype and synthetic regression tests exercise exact typed proposals, explicit approval, expiry, replay, cancellation, stale state, concurrent execution and recovery outcomes. See `docs/SUPERVISED.md` for the trust boundary and limitations. Run the full suite on the exact PR head before integration. No actual settings are changed, no durable recovery or real privilege boundary is implemented, and no new runtime dependency is introduced.
+
+## Phase 4B: persistent synthetic state and operator review
+
+Baseline: `13f04d56950f4358dcb6fc370d7aeef7e10c6c9c`. PR #3 Windows CI run 46749075217 passed structural validation, 53 unit tests and the inventory/monitor smoke tests.
+
+The new SQLite simulator accepts strict proposal data, obtains a separate trusted-host review, persists an intent before simulated execution and commits the synthetic change and final status together. Fifteen additional tests cover strict parsing, explicit review, expiry before/after preparation, stale state, replay, restart, abrupt subprocess exit, ambiguity, schema and journal mode. The full suite must pass on the current PR head. No real device changes or independent OS-enforced authorization are implemented. The crash test is a process exit, not a power-loss or filesystem fault test.
