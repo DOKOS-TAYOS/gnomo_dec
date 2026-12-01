@@ -32,7 +32,7 @@ The optional Windows setting adapter can read mouse pointer speed, prepare a man
 
 Developer-only [supervised action simulators](docs/SUPERVISED.md) exercise approval, expiry, state checks, rollback and persistent recovery on synthetic preferences. The optional SQLite prototype separates proposal data from terminal review. Neither simulator can change Windows settings or enforce an independent authorization boundary for an AI agent.
 
-The optional [frame comparison helper](docs/FRAME_COMPARISON.md) analyzes normalized, repeated local graphics trials with hard constraints and an observed Pareto frontier across FPS, frame-time p95 and optional user-rated quality. It does not collect frames, tune applications or change settings.
+The optional [frame comparison helper](docs/FRAME_COMPARISON.md) analyzes normalized, repeated local graphics trials with hard constraints and an observed Pareto frontier across FPS, frame-time p95 and optional user-rated quality. Existing compatible PresentMon console CSVs can be imported and compared locally without installing PresentMon or preparing interval arrays manually. It does not collect frames, tune applications or change settings.
 
 ## Repository map
 
