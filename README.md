@@ -34,6 +34,8 @@ Developer-only [supervised action simulators](docs/SUPERVISED.md) exercise appro
 
 The optional [frame comparison helper](docs/FRAME_COMPARISON.md) analyzes normalized, repeated local graphics trials with hard constraints and an observed Pareto frontier across FPS, frame-time p95 and optional user-rated quality. Existing compatible PresentMon console CSVs can be imported and compared locally without installing PresentMon or preparing interval arrays manually. It does not collect frames, tune applications or change settings.
 
+The optional [workload comparison helper](docs/WORKLOAD_COMPARISON.md) compares repeated, correctly completed application workloads by execution time, productivity, measured energy, peak memory and output quality. It shares the Pareto analysis with the graphics comparator, without launching applications or collecting telemetry.
+
 ## Repository map
 
 `AGENTS.md` is the authoritative router. `info_for_ai/` contains indexed workflow instructions, `knowledge/` contains reusable reference guides and source records, `docs/` describes usage and development, `gnome_deck/` contains the deterministic route validator, `tools/` contains optional local helpers, and `tests/` contains regression tests. User profiles and raw diagnostics are not public repository content.

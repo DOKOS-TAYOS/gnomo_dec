@@ -32,7 +32,8 @@ An action must be a typed identifier and constrained arguments, exact target, ef
 | Supervised action policy | In-memory and persistent simulations; independent enforcement pending |
 | Real settings adapter | Read-only pointer speed and partial Run inventory; manual batch app review; actual write adapter pending |
 | Measured graphics comparison | Offline frame-interval comparison and conservative PresentMon CSV import; live capture and automatic tuning pending |
-| End-to-end clients and non-game optimization | Pending implementation and testing |
+| Measured non-graphics comparison | Fixed-workload numeric analysis and shared Pareto helper; actual workload measurements pending |
+| End-to-end clients and automatic tuning | Pending implementation and testing |
 
 The canonical remote is DOKOS-TAYOS/gnomo_dec. Verify branch, conflicts, protections and CI before subsequent integration. Public-reference access depends on repository visibility; do not make a private repository public without owner authorization.
 

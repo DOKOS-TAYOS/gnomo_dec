@@ -75,3 +75,9 @@ Added the offline `gnome_deck.frame_comparison` module, measurement protocol, nu
 Baseline: `05bf8dded84b801f3a3ae85293519ee53e9e043a`. PR #7 Windows CI run 46754031683 passed structural validation, 109 unit tests and the read-only Windows smoke tests.
 
 Added the optional `gnome_deck.presentmon_import` module, a conservative console CSV contract and thirteen synthetic regression tests covering normalization, boundary treatment, milliseconds/seconds, rounding, identity, discontinuities, missing or ambiguous columns, frame-type restrictions, resource bounds, explicit repeat mapping, and end-to-end comparison. Check CI on the exact PR head before reporting results. No real capture or installation was performed; release-specific compatibility, actual capture provenance, independent repetitions, physical game benchmarks and live capture are unverified. No new external runtime dependencies or device-write authority.
+
+## Phase 5C: measured non-graphics workload comparison
+
+Baseline: `1073b863043aa3f0119d3357e68370ff8b903c35`. PR #8 Windows CI run 46755062399 passed structural validation, 122 unit tests and the read-only Windows smoke tests.
+
+Added the fixed-workload comparator, common Pareto/spread helpers shared with the existing graphics comparator, protocol documentation and sixteen synthetic tests covering exact thresholds and throughput, tradeoffs, ties, correctness and completion, missing measurements, unconfirmed comparability, failed screening, schema validation and privacy. The existing graphics and import tests must continue passing without changes. Check the exact PR head's CI result before reporting a pass. No actual application execution, measurement acquisition, statistically validated benefit, OS mutation or new external runtime dependency is introduced. Measurement provenance and correctness are assertions requiring separate review.

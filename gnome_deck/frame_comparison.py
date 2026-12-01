@@ -9,6 +9,8 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
+from .pareto import frontier as _frontier, spread as _spread
+
 MAX_BYTES = 8 * 1024 * 1024
 MIN_FRAMES = 120
 MAX_FRAMES = 10_000
@@ -114,22 +116,6 @@ def _trial(intervals: list[int]) -> tuple[Fraction, int]:
     return Fraction(1_000_000 * count, sum(intervals)), sorted(intervals)[rank - 1]
 
 
-def _spread(values: list[Fraction]) -> dict[str, float] | None:
-    if not values:
-        return None
-    return {
-        "min": round(float(min(values)), 3),
-        "median": round(float(statistics.median(values)), 3),
-        "max": round(float(max(values)), 3),
-    }
-
-
-def _dominates(left: tuple[Fraction, ...], right: tuple[Fraction, ...]) -> bool:
-    return all(a >= b for a, b in zip(left, right)) and any(
-        a > b for a, b in zip(left, right)
-    )
-
-
 def compare(data: Any) -> dict[str, Any]:
     """Screen candidates and compute an observed Pareto frontier, not a winner."""
     _validate(data)
@@ -172,10 +158,7 @@ def compare(data: Any) -> dict[str, Any]:
             "exclusion_reasons": reasons,
         })
 
-    frontier = [
-        row_id for row_id, vector in sorted(eligible.items())
-        if not any(_dominates(other, vector) for other in eligible.values())
-    ]
+    frontier = _frontier(eligible)
     return {
         "schema_version": 1,
         "stream": data["stream"],
