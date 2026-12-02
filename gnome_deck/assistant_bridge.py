@@ -30,6 +30,7 @@ DIAGNOSTIC_TIMEOUT_SECONDS = 60
 LINUX_INVENTORY = "linux.inventory"
 LINUX_MONITOR = "linux.monitor.baseline"
 MACOS_INVENTORY = "macos.inventory"
+MACOS_MONITOR = "macos.monitor.baseline"
 
 
 class ReadPreset(NamedTuple):
@@ -56,6 +57,8 @@ READS = {
                               "Linux/SteamOS performance: 3 samples, 1 second delay, no optional sensors"),
     MACOS_INVENTORY: ReadPreset("#DIAG", "macos", "calling_environment", 10,
                                 "macOS CPU counts, architecture and memory, no battery query"),
+    MACOS_MONITOR: ReadPreset("#DIAG", "macos", "calling_environment", 25,
+                              "macOS performance: 3 samples, 1 second delay, no battery query"),
 }
 PLATFORMS = {"win32": "windows", "linux": "linux", "darwin": "macos"}
 
@@ -64,6 +67,7 @@ PYTHON_COLLECTORS = {
     LINUX_INVENTORY: ("gnome_deck.linux_diagnostics",),
     LINUX_MONITOR: ("gnome_deck.linux_monitor", "--samples", "3", "--interval", "1"),
     MACOS_INVENTORY: ("gnome_deck.macos_diagnostics",),
+    MACOS_MONITOR: ("gnome_deck.macos_monitor", "--samples", "3", "--interval", "1"),
 }
 
 
@@ -251,14 +255,22 @@ def _portable_summary(operation: str) -> dict[str, Any]:
         raise BridgeError("Unexpected native summary")
     # These trusted collectors already construct privacy-minimized summaries.
     # Check that optional collection was not enabled and bounds match the preset.
-    if operation == LINUX_MONITOR and (
+    if operation in (LINUX_MONITOR, MACOS_MONITOR) and (
         type(summary.get("sample_count")) is not int or summary["sample_count"] != 3
         or type(summary.get("requested_interval_seconds")) is not int
         or summary["requested_interval_seconds"] != 1
-        or "thermal_zone" not in summary or summary["thermal_zone"] is not None
-        or "battery_index" not in summary or summary["battery_index"] is not None
     ):
         raise BridgeError("Unexpected monitor preset")
+    if operation == LINUX_MONITOR and (
+        "thermal_zone" not in summary or summary["thermal_zone"] is not None
+        or "battery_index" not in summary or summary["battery_index"] is not None
+    ):
+        raise BridgeError("Unexpected Linux sensor selection")
+    if operation == MACOS_MONITOR and (
+        summary.get("battery_requested") is not False
+        or "power_source_counts" not in summary or summary["power_source_counts"] is not None
+    ):
+        raise BridgeError("Unexpected macOS battery selection")
     if operation == MACOS_INVENTORY and (
         summary.get("battery_requested") is not False
         or "power_source" not in summary or summary["power_source"] is not None

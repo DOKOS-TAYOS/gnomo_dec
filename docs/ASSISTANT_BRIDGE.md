@@ -14,6 +14,7 @@ The assistant proposes one of these exact requests for the relevant setup or dia
 | `linux.inventory` | `#DIAG` | CPU counts, memory and swap, SteamOS classification | 10 s |
 | `linux.monitor.baseline` | `#DIAG` | 3 samples, 1 s delay, CPU/memory/PSI, no optional sensors | 15 s |
 | `macos.inventory` | `#DIAG` | CPU counts, architecture and memory, no battery query | 10 s |
+| `macos.monitor.baseline` | `#DIAG` | 3 samples, 1 s delay, aggregate CPU and memory page counters, no battery | 25 s |
 
 Example pointer-speed request:
 
@@ -30,6 +31,7 @@ python -m gnome_deck.assistant_bridge describe windows.monitor.baseline
 python -m gnome_deck.assistant_bridge describe linux.inventory
 python -m gnome_deck.assistant_bridge describe linux.monitor.baseline
 python -m gnome_deck.assistant_bridge describe macos.inventory
+python -m gnome_deck.assistant_bridge describe macos.monitor.baseline
 ```
 
 Each operation uses the same three-field schema; the route must match the table. The bridge resolves the fixed request against the local canonical route and rejects a missing or insufficient effect. Discovery never grants authority. A request cannot choose arbitrary commands, paths, targets, arguments or approval. No other operations or schema versions are supported.
@@ -43,7 +45,7 @@ Use a normal, independently controlled local terminal on the intended supported 
 3. Review the fixed read scope. Type exactly `READ` only if you consent; otherwise stop. This confirmation is local, task-specific and is not reusable permission.
 4. Review the minimal result locally. Copy only the intended JSON into the assistant conversation if you separately agree to share it.
 
-For monitoring, agree on the workload first. The preset is intentionally fixed; for other sample counts, intervals or optional GPU, thermal or battery collection, use the existing manual collector workflow.
+For monitoring, agree on the workload first. The same sampling preset does not imply equivalent platform metrics: macOS free pages are not Linux available memory, and sampled CPU ratios use platform-specific counter definitions. The preset is intentionally fixed; for other sample counts, intervals or optional GPU, thermal or battery collection, use the existing manual collector workflow.
 
 Example synthetic pointer-speed response:
 
@@ -68,4 +70,18 @@ The CLI requires interactive stdin/stdout/stderr, validates the canonical route,
 
 TTY checks and typed confirmation are usability guardrails, not security isolation. A client with a pseudo-terminal, unrestricted shell, access to the trusted checkout or the ability to observe output can bypass the workflow; do not delegate collection to such a client. The subprocess timeout is not a hard OS-wide execution guarantee. The bridge cannot verify target ownership, terminal privacy, or the user's physical presence. No device write, autonomous mode, agent-side supervised Linux/macOS read or network transport is enabled. The Linux/macOS bridge remains strictly operator-run; the capability evaluator's Windows-only supervised candidate classification is unchanged.
 
-Unit tests exercise request rejection, canonical route checks, consent, fixed subprocess invocation, failure handling and the native Windows, Linux and macOS collectors on controlled CI runners. Before claiming real client interoperability, perform a user-run round trip on the intended device: obtain the exact request from the assistant, independently collect and review it, explicitly transfer the result, and confirm correct interpretation and no change to the setting. Repeat with rejected consent, an unsupported request and an unavailable collector. Record only non-sensitive acceptance outcomes; never add private diagnostics to the repository.
+Unit tests exercise request rejection, canonical route checks, consent, fixed subprocess invocation, failure handling and the native Windows, Linux and macOS collectors on controlled CI runners. CI is not evidence that a specific assistant client or physical device has passed acceptance.
+
+### Physical device and client acceptance
+
+Use the trusted revision and an independently controlled terminal. Run one inventory and one baseline monitor on each available physical platform; also test pointer speed on Windows. The assistant must follow the indexed diagnosis/setup route, propose only a matching request and wait for the user to share the result voluntarily. Verify that it interprets each metric using the platform guide and does not infer unavailable readings as zero.
+
+| Case | Expected outcome |
+|---|---|
+| Valid request, consent, then manually shared result | One bounded read; local review; correct interpretation; no setting changes |
+| Consent declined or interrupted | No read after refusal; no automatic retry |
+| Unsupported operation, extra field or wrong platform | Request rejected before collection |
+| Collector unavailable or times out | No raw error/diagnostic export; clear manual fallback |
+| User declines sharing after successful collection | No result sent; no inference about the device |
+
+Record only the revision, client/version, platform/version, operation, pass/fail/not tested and a short non-sensitive limitation. Keep raw diagnostics, device identities, and private acceptance notes local. A hosted run or synthetic fixture never substitutes for this physical/client check. Do not claim autonomous or supervised device mutation from these results.
