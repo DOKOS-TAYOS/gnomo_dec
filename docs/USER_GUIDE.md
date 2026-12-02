@@ -7,12 +7,14 @@ Gnome Deck helps you decide what to change and why, then check whether it worked
 | Mode | Who acts | Availability in this snapshot |
 |---|---|---|
 | Consultative | You make changes; assistant guides you | Primary intended mode |
-| Supervised | Agent performs specific approved actions | Native authorized read-only diagnostics only; automated writes not implemented |
-| Bounded autonomous | Agent acts inside an explicit enforceable policy | Not implemented for changes |
+| Supervised | Agent performs specific approved actions | Specifically authorized Windows reads only; native write pilot disabled |
+| Bounded autonomous | Agent acts inside an explicit enforceable policy | Development-only policy and executor; unavailable for actual changes |
 
 A client may run on a cloud machine rather than yours. If it cannot see your device, ask for manual steps. Do not disable sandboxing or antivirus merely to make a task possible. If a tool needs elevation, ask what it reads or changes and why. You can stop, decline or switch mode at any point.
 
 Use the [capability guide](CAPABILITIES.md) to identify what your particular assistant can actually do and how to proceed when it cannot reach your device. A cloud terminal does not necessarily run on your computer. No extra software or full-access mode is needed for advice.
+
+The disabled [native pointer-speed pilot](SUPERVISED.md#development-only-native-pointer-executor) illustrates the future distinction: supervised execution requires local approval of each exact change; bounded autonomy requires local approval of a fixed value range, attempt count and expiry before accepting proposals. Both preserve the original value and verify the resulting observation. This code is not an available execution mode, and no existing route grants device-write access. For now, use manual changes and the supported read/recovery workflow below. Do not edit the release gate or give an assistant a broader terminal to enable the pilot.
 
 ## Common tasks
 
