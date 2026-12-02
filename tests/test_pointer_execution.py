@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import ctypes
+import io
 import json
 import tempfile
 import unittest
 from pathlib import Path
+from contextlib import redirect_stdout
 from unittest.mock import Mock, patch
 
 from gnome_deck import _pointer_execution as pilot
@@ -226,6 +229,148 @@ class PointerSessionTests(unittest.TestCase):
                 self.supervised()
         self.read.assert_not_called()
         self.write.assert_not_called()
+
+
+class ConsolePreflightTests(unittest.TestCase):
+    def test_native_console_and_token_query(self) -> None:
+        for active_id, elevated, allowed in ((7, 0, True), (8, 0, False),
+                                             (0xFFFFFFFF, 0, False), (7, 1, False)):
+            with self.subTest(active=active_id, elevated=elevated), \
+                 patch.object(pilot.sys, "platform", "win32"), \
+                 patch.object(pilot, "_require_terminal"), \
+                 patch.object(pilot.ctypes, "WinDLL", create=True) as load:
+                kernel, security = Mock(), Mock()
+                load.side_effect = [kernel, security]
+
+                def get_session(pid: int, output: object) -> int:
+                    ctypes.cast(output, ctypes.POINTER(pilot.wintypes.DWORD)).contents.value = 7
+                    return 1
+
+                def open_token(process: object, access: int, output: object) -> int:
+                    self.assertEqual(access, pilot.TOKEN_QUERY)
+                    ctypes.cast(output, ctypes.POINTER(pilot.wintypes.HANDLE)).contents.value = 123
+                    return 1
+
+                def token_info(token: object, kind: int, output: object,
+                               size: int, returned: object) -> int:
+                    self.assertEqual((token.value, kind), (123, pilot.TOKEN_ELEVATION_CLASS))
+                    ctypes.cast(output, ctypes.POINTER(pilot.wintypes.DWORD)).contents.value = elevated
+                    ctypes.cast(returned, ctypes.POINTER(pilot.wintypes.DWORD)).contents.value = size
+                    return 1
+
+                kernel.ProcessIdToSessionId.side_effect = get_session
+                kernel.WTSGetActiveConsoleSessionId.return_value = active_id
+                security.OpenProcessToken.side_effect = open_token
+                security.GetTokenInformation.side_effect = token_info
+                kernel.CloseHandle.return_value = 1
+                if allowed:
+                    self.assertEqual(pilot._console_session(), 7)
+                else:
+                    with self.assertRaises(RecordError):
+                        pilot._console_session()
+                if active_id == 7:
+                    kernel.CloseHandle.assert_called_once()
+                else:
+                    security.OpenProcessToken.assert_not_called()
+
+    def test_console_transition_and_failed_token_query(self) -> None:
+        for reason in ("session_transition", "token_failure", "unexpected_size", "close_failure"):
+            with self.subTest(reason=reason), patch.object(pilot.sys, "platform", "win32"), \
+                 patch.object(pilot, "_require_terminal"), \
+                 patch.object(pilot.ctypes, "WinDLL", create=True) as load:
+                kernel, security = Mock(), Mock()
+                load.side_effect = [kernel, security]
+
+                def get_session(pid: int, output: object) -> int:
+                    ctypes.cast(output, ctypes.POINTER(pilot.wintypes.DWORD)).contents.value = 7
+                    return 1
+
+                def open_token(process: object, access: int, output: object) -> int:
+                    ctypes.cast(output, ctypes.POINTER(pilot.wintypes.HANDLE)).contents.value = 123
+                    return 1
+
+                def info(token: object, kind: int, output: object,
+                         size: int, returned: object) -> int:
+                    if reason == "token_failure":
+                        return 0
+                    if reason != "unexpected_size":
+                        ctypes.cast(returned, ctypes.POINTER(pilot.wintypes.DWORD)).contents.value = size
+                    return 1
+
+                kernel.ProcessIdToSessionId.side_effect = get_session
+                kernel.WTSGetActiveConsoleSessionId.side_effect = [7, 8 if reason == "session_transition" else 7]
+                security.OpenProcessToken.side_effect = open_token
+                security.GetTokenInformation.side_effect = info
+                kernel.CloseHandle.return_value = reason != "close_failure"
+                with self.assertRaises(RecordError):
+                    pilot._console_session()
+                kernel.CloseHandle.assert_called_once()
+
+    def test_non_windows_fails_before_loading_dlls(self) -> None:
+        with patch.object(pilot.sys, "platform", "linux"), \
+             patch.object(pilot.ctypes, "WinDLL", create=True) as load:
+            with self.assertRaises(RecordError):
+                pilot._console_session()
+            load.assert_not_called()
+
+
+class OperatorHostTests(unittest.TestCase):
+    def test_disabled_host_never_prompts_or_probes(self) -> None:
+        with patch.object(pilot, "_NATIVE_WRITES_ENABLED", False), \
+             patch("builtins.input") as prompt, patch.object(pilot, "_console_session") as probe:
+            with self.assertRaises(RecordError):
+                pilot._operator_session(Path("unused"), "desktop", "a" * 40)
+            prompt.assert_not_called()
+            probe.assert_not_called()
+
+    def test_local_approval_and_stop(self) -> None:
+        for scope in (None, pilot.Scope(8, 14, 2, 60)):
+            with self.subTest(scope=scope), tempfile.TemporaryDirectory() as directory:
+                speed = 10
+
+                def fake_write(desired: int) -> None:
+                    nonlocal speed
+                    speed = desired
+
+                approval = "APPLY" if scope is None else "AUTHORIZE"
+                with patch.object(pilot, "_NATIVE_WRITES_ENABLED", True), \
+                     patch.object(pilot, "_require_terminal"), \
+                     patch.object(pilot, "_console_session", return_value=7), \
+                     patch.object(pilot, "read_speed", side_effect=lambda: speed), \
+                     patch.object(pilot, "_write_speed", side_effect=fake_write) as write, \
+                     patch("builtins.input", side_effect=["ISOLATED", "READ", approval]) as prompt, \
+                     patch.object(pilot.sys, "stdin", io.StringIO(proposal(12).decode() + "\nSTOP\n")), \
+                     redirect_stdout(io.StringIO()):
+                    pilot._operator_session(Path(directory), "desktop", "a" * 40, scope=scope)
+                self.assertEqual(prompt.call_count, 3)
+                write.assert_called_once_with(12)
+                self.assertEqual(read_record(Path(directory) / "01.json").before, 10)
+
+    def test_declined_isolation_or_read_has_no_probe(self) -> None:
+        for responses in (["NO"], ["ISOLATED", "NO"]):
+            with self.subTest(responses=responses), \
+                 patch.object(pilot, "_NATIVE_WRITES_ENABLED", True), \
+                 patch.object(pilot, "_require_terminal"), \
+                 patch("builtins.input", side_effect=responses), \
+                 patch.object(pilot, "_console_session") as probe, redirect_stdout(io.StringIO()):
+                pilot._operator_session(Path("unused"), "desktop", "a" * 40)
+                probe.assert_not_called()
+
+    def test_proposal_cannot_replace_operator_approval(self) -> None:
+        with tempfile.TemporaryDirectory() as directory, \
+             patch.object(pilot, "_NATIVE_WRITES_ENABLED", True), \
+             patch.object(pilot, "_require_terminal"), \
+             patch.object(pilot, "_console_session", return_value=7), \
+             patch.object(pilot, "read_speed", return_value=10), \
+             patch.object(pilot, "_write_speed") as write, \
+             patch("builtins.input", side_effect=["ISOLATED", "READ"]) as prompt, \
+             patch.object(pilot.sys, "stdin", io.StringIO("APPLY\n")), redirect_stdout(io.StringIO()):
+            with self.assertRaises(RecordError):
+                pilot._operator_session(Path(directory), "desktop", "a" * 40)
+            prompt.assert_called()
+            self.assertEqual(prompt.call_count, 2)
+            write.assert_not_called()
+            self.assertEqual(list(Path(directory).iterdir()), [])
 
 
 if __name__ == "__main__":
