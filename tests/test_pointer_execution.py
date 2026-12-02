@@ -335,6 +335,7 @@ class OperatorHostTests(unittest.TestCase):
                 approval = "APPLY" if scope is None else "AUTHORIZE"
                 with patch.object(pilot, "_NATIVE_WRITES_ENABLED", True), \
                      patch.object(pilot, "_require_terminal"), \
+                     patch("gnome_deck.manual_recovery._require_terminal"), \
                      patch.object(pilot, "_console_session", return_value=7), \
                      patch.object(pilot, "read_speed", side_effect=lambda: speed), \
                      patch.object(pilot, "_write_speed", side_effect=fake_write) as write, \
@@ -351,6 +352,7 @@ class OperatorHostTests(unittest.TestCase):
             with self.subTest(responses=responses), \
                  patch.object(pilot, "_NATIVE_WRITES_ENABLED", True), \
                  patch.object(pilot, "_require_terminal"), \
+                 patch("gnome_deck.manual_recovery._require_terminal"), \
                  patch("builtins.input", side_effect=responses), \
                  patch.object(pilot, "_console_session") as probe, redirect_stdout(io.StringIO()):
                 pilot._operator_session(Path("unused"), "desktop", "a" * 40)
@@ -360,6 +362,7 @@ class OperatorHostTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory, \
              patch.object(pilot, "_NATIVE_WRITES_ENABLED", True), \
              patch.object(pilot, "_require_terminal"), \
+             patch("gnome_deck.manual_recovery._require_terminal"), \
              patch.object(pilot, "_console_session", return_value=7), \
              patch.object(pilot, "read_speed", return_value=10), \
              patch.object(pilot, "_write_speed") as write, \
