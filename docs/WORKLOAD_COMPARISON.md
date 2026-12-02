@@ -51,7 +51,15 @@ To evaluate a user-performed optimization, keep a private mapping of candidate I
 
 ## Local usage
 
-With Python 3.10+ already available, run from the repository root:
+With Python 3.10+ already available, print a starting template from the repository root using the explicitly agreed work-unit count and objectives. For example, for a workload of ten items and elapsed time as the objective:
+
+```text
+python -m gnome_deck.workload_comparison --template 10 --objective elapsed_us
+```
+
+Repeat `--objective` for additional distinct metrics, such as `energy_mj` when consistently measured. The count and metrics in the command are illustrative, not default goals. The template is printed to stdout without writing files or collecting evidence. It contains two candidate IDs, baseline 1, three null repeat slots per candidate, unknown screening, unconfirmed comparability and no hard constraints. Review and edit these structural starting choices and the applicable confirmed constraints before measuring. Do not copy preferences into evidence fields. Maintain the private candidate mapping and the measurement protocol separately. Save the reviewed JSON only to a user-selected private location. A missing run stays null until an actual trial is available. For chat-only use, construct the same schema manually.
+
+Analyze a reviewed local experiment:
 
 ```text
 python -m gnome_deck.workload_comparison PRIVATE_EXPERIMENT.json
