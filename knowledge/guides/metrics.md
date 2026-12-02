@@ -1,6 +1,6 @@
 # Performance measurements and interpretation
 
-Start with a question and baseline, not a dashboard of every sensor. Record device/app/driver versions, workload/scene, power state, resolution, duration, measurement tool and sampling conditions. Repeat comparable trials and report spread; do not claim a gain within measurement variability. Distinguish measurements, inferred bottlenecks and unknowns.
+Start with the user's question and the smallest observation that addresses it, not a dashboard of every sensor. For a measured comparison, establish a baseline and record relevant device/app/driver versions, workload, power state, resolution, duration, measurement tool and sampling conditions. Repeat comparable trials and report spread; do not claim a reliable gain within measurement variability. Distinguish measurements, inferred bottlenecks and unknowns.
 
 | Metric | Meaning / common caveat |
 |---|---|
@@ -15,7 +15,7 @@ Start with a question and baseline, not a dashboard of every sensor. Record devi
 
 For valid frame intervals from one consistent stream, throughput is 1000 divided by mean interval in ms; do not average instantaneous FPS values to estimate throughput. Compare median and upper percentiles of frame time, with definitions and sample counts. Frame generation, dropped frames, capture method, caps and mixed processes can change interpretation. PresentMon is a candidate for per-frame capture, not a required dependency. [S-PRESENTMON]
 
-Use native Task Manager and existing vendor monitoring first; optional sensors may require elevated drivers and security review. [S-CIM] [S-LHM] Stress tests need explicit consent, bounded time, monitoring and hardware-specific stop criteria. Never claim hardware safety from a successful short test alone.
+Use existing relevant native monitoring first, such as Windows Task Manager or macOS Activity Monitor. Optional sensors may require elevated drivers and security review. [S-CIM] [S-LHM] Stress tests need explicit consent, bounded time, monitoring and hardware-specific stop criteria. Never claim hardware safety from a successful short test alone.
 
 ## Short local performance captures
 
@@ -32,3 +32,9 @@ Compare the same useful work and independently verify completion and correctness
 On Linux/SteamOS, the indexed [Linux/SteamOS guide](linux_steamos.md) describes the optional temporal monitor. Its aggregate CPU tick ratio excludes idle, I/O wait and steal from active time. Memory PSI some avg10 measures recent stall time, not RAM utilization. [S-LINUX-CPU] [S-LINUX-PSI] Optional thermal zones and battery readings require verified sensor identity; no automatic health or energy-consumption claim follows from them. [S-LINUX-THERMAL] [S-LINUX-POWER]
 
 On macOS, the indexed [macOS guide](macos.md) describes the native short monitor. Its CPU ratio uses aggregate Mach user/system/nice tick deltas, and vm_stat reports memory categories in pages converted with the reported page size. Free pages are not the Linux available-memory estimate; compressor occupancy is not a pressure percentage. [S-MAC-HOST-INFO] [S-MAC-VM-COUNTERS] [S-MAC-VM-STAT] The optional battery summary measures reported charge and source observations only; no physical energy or temperature is inferred.
+
+## Presenting a measured optimization
+
+State the goal, comparable workload, baseline and candidate eligibility. Explain missing or failed evidence, screening and hard limits; never rank an excluded candidate or claim improvement against an excluded baseline. Present relevant objectives with units, direction, medians, observed ranges and usable trial counts. Treat single subjective quality ratings separately. Follow the [common baseline contract](../../docs/WORKLOAD_COMPARISON.md#interpreting-changes-against-the-baseline) and [graphics-specific semantics](../../docs/FRAME_COMPARISON.md#baseline-comparison) rather than recalculating exact relations from rounded output.
+
+Describe nondominated measured alternatives according to the user's priorities; do not invent weights, combine unlike units, relax hard limits or force a winner. Overlapping or touching ranges warrant uncertainty, and separated ranges do not establish significance or causality. Report a brief conditional conclusion when evidence is limited. Never plot missing values as zeros or label observed ranges as confidence intervals. The same presentation can be used for reviewed manual observations without optional comparators. No automatic keep/revert decision follows.

@@ -4,7 +4,7 @@ The operator-run pilot collects a minimal snapshot of the calling macOS environm
 
 ## Confirm the target and collect
 
-Confirm the actual Mac model, macOS release, application version, execution environment (physical Mac, VM or remote host), relevant user authority and consent. The helper does not establish identity or collect these facts automatically. In particular, a reported x86_64 environment may be a translated process on Apple silicon. Do not equate the architecture of the collector with that of the application being diagnosed.
+For advice, request only the Mac model, macOS/app version or architecture facts relevant to the question; use `docs/CAPABILITIES.md` when architecture affects compatibility. Before optional collection, confirm the actual execution environment (physical Mac, VM or remote host), relevant user authority and consent. Use existing user observations or the native UI when sufficient. The helper does not establish identity or collect these facts automatically. In particular, a reported x86_64 environment may be a translated process on Apple silicon. Do not equate the architecture of the collector with that of the application being diagnosed.
 
 From the trusted repository root, the operator can run:
 

@@ -4,7 +4,7 @@ This pilot supports a small, read-only snapshot of a Linux user environment and 
 
 ## Establish the target
 
-Confirm the distribution and exact release, kernel, device model, desktop/session or gaming mode, application version and workload. Ask whether the system is physical, a virtual machine, container, WSL or remote host. The helper does not determine that distinction or authenticate the device. It reports the calling environment, not necessarily the machine the user wants to diagnose.
+Identify the relevant distribution/release, kernel, device model, desktop/session or gaming mode, application version and workload only as needed for the task. Before any local collection, confirm whether the target is physical, a virtual machine, container, WSL or remote host. Use the architecture guidance in `docs/CAPABILITIES.md` when compatibility depends on architecture or translation. The helper does not determine that distinction or authenticate the device. It reports the calling environment, not necessarily the machine the user wants to diagnose.
 
 For SteamOS, confirm the actual device rather than inferring Steam Deck from the distribution. A Deck LCD and OLED have different display, memory bandwidth and battery specifications; external displays and other SteamOS devices have their own limits. Verify the actual model and active display/power conditions. [S-DECK-LCD] [S-DECK-OLED]
 
@@ -16,7 +16,7 @@ With Python 3.10+ already available and the trusted repository revision accessib
 python3 -m gnome_deck.linux_diagnostics
 ```
 
-This is an operator-performed read; separately confirm target, authority and consent before collecting or sharing the result. Do not install Python solely for this purpose or elevate permissions. The existing generic assistant capability evaluator remains restricted to supervised Windows reads. Use this Linux pilot manually until its client integration is validated.
+This is an optional operator-performed read for cases where the listed observations matter. Prefer existing relevant user observations or the native UI for simpler questions. Separately confirm target, authority and consent before collecting or sharing the result. Do not install Python solely for this purpose or elevate permissions. The existing generic assistant capability evaluator remains restricted to supervised Windows reads. Use this Linux pilot manually until its client integration is validated.
 
 The collector reads only fixed paths, `/proc/meminfo` and `/etc/os-release` (fallback to `/usr/lib/os-release` only if the first is absent), and uses standard Python CPU-count and affinity getters. Release data is parsed as text, never sourced or executed. Each file read is capped at 64 KiB; the caller must still enforce a suitable process timeout on the confirmed environment. It does not accept paths or arbitrary command arguments, traverse device trees, collect process lists, read machine IDs, launch commands, use the network or write files/settings. The output has these fixed fields:
 
