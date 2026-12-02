@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 import unicodedata
@@ -165,14 +166,62 @@ def manual_review(data: Any) -> dict[str, Any]:
     }
 
 
+def review_context(data: Any) -> dict[str, Any]:
+    """Describe the validated review and bind a selection to its exact contents."""
+    result = manual_review(data)
+    canonical = json.dumps(result, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    return {**result, "review_digest": hashlib.sha256(canonical.encode("ascii")).hexdigest()}
+
+
+def plan_selection(data: Any, proposal: Any) -> dict[str, Any]:
+    """Select existing candidates only; never grant permission or change preferences."""
+    context = review_context(data)
+    if (
+        not _object(proposal, {"schema_version", "review_digest", "selected_ids"})
+        or not _integer(proposal["schema_version"], 1, 1)
+        or type(proposal["review_digest"]) is not str
+        or proposal["review_digest"] != context["review_digest"]
+    ):
+        raise ReviewError("Invalid proposal or review contents changed")
+    ids = proposal["selected_ids"]
+    if (
+        not isinstance(ids, list) or len(ids) > MAX_ROWS
+        or not all(_integer(row_id, 1, MAX_ROWS) for row_id in ids)
+        or len(set(ids)) != len(ids)
+    ):
+        raise ReviewError("Invalid or duplicate selected row IDs")
+    selected = set(ids)
+    candidates = {row["id"] for row in context["items"] if row["status"] == "manual_candidate"}
+    if not selected.issubset(candidates):
+        raise ReviewError("Selection includes a non-candidate or unknown row")
+    # Keep the operator's original row order, not an assistant-supplied execution order.
+    return {
+        "schema_version": 1,
+        "review_digest": context["review_digest"],
+        "effect": "manual_advice",
+        "authorization": "none",
+        "items": [row for row in context["items"] if row["id"] in selected],
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("summarize", "review"))
+    parser.add_argument("command", choices=("summarize", "review", "context", "plan"))
     parser.add_argument("input", type=Path, help="Explicit local JSON input")
+    parser.add_argument("proposal", type=Path, nargs="?", help="Explicit local selection for plan")
     args = parser.parse_args()
+    if (args.command == "plan") != (args.proposal is not None):
+        parser.error("Provide a proposal file only for plan")
     try:
         data = read_json(args.input)
-        result = summarize_startup(data) if args.command == "summarize" else manual_review(data)
+        if args.command == "summarize":
+            result = summarize_startup(data)
+        elif args.command == "review":
+            result = manual_review(data)
+        elif args.command == "context":
+            result = review_context(data)
+        else:
+            result = plan_selection(data, read_json(args.proposal))
     except (ReviewError, OSError):
         print("Input unavailable or rejected; inspect the local input.", file=sys.stderr)
         return 2

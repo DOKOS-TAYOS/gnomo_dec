@@ -113,6 +113,30 @@ Use `python -m gnome_deck.startup_review review PRIVATE_REVIEW.json` after confi
 
 The output labels manual candidates, keeps, no-op settings, unsupported controls or items needing review. Only manual candidates carry an original rollback value. All rows remain advice: no dependency clearance, user authorization, actual application identity or observed effect is established by the input. Verify the actual app, supported UI, dependencies and current state before the user changes it. Follow the indexed Windows setup guide for post-change verification and manual rollback. Exit code 2 indicates invalid or unavailable input. The Python helper neither reads the live registry nor writes settings, launches or kills processes. CLI examples use illustrative paths; see CI for validation evidence.
 
+### Select a reviewed batch with an assistant
+
+For a user who wants help prioritizing the existing manual candidates, retain the original review and private row-to-application mapping. Generate a minimal context without reading a device:
+
+```text
+python -m gnome_deck.startup_review context PRIVATE_REVIEW.json
+```
+
+The context contains the existing review result and a SHA-256 digest of its canonical JSON. Review it before sharing; even anonymous settings and preferences may be private. The assistant may suggest a subset of rows already marked manual_candidate, explaining expected benefits, risks and unresolved dependencies. It cannot change the user-confirmed preferences. The operator may save a reviewed proposal as a separate private JSON file with exactly these fields:
+
+- schema_version: integer 1
+- review_digest: exact digest from this context
+- selected_ids: unique review-local integer row IDs, all existing manual candidates (an empty list is valid)
+
+Use the original trusted review input, not a copy supplied by the assistant:
+
+```text
+python -m gnome_deck.startup_review plan PRIVATE_REVIEW.json PRIVATE_SELECTION.json
+```
+
+The plan recomputes the context digest, rejects changed review contents, unknown IDs, duplicates, non-candidates and extra fields, and returns only selected rows in the original review order, with their original rollback values. The digest binds content, not app identity, target, time or authorization. Two distinct app mappings with identical anonymous row contents have the same digest. Never reuse a selection with a different mapping or session, and invalidate it if the mapping or GUI state changes. This is a local advisory preview, not an approved change list or an execution queue.
+
+Independently verify every selected app, publisher, control, current state, dependencies and user intent against the private mapping. Exclude security and managed controls; keep essential functions. Save the original values privately only with consent. Change settings manually, recheck after each change and restore only through the supported UI after a fresh review if needed. No automatic application, process control, record persistence or rollback is implemented. Both new commands use the existing bounded JSON file parser and never query the registry or launch applications.
+
 ### Persist the original value before manual adjustment
 
 The optional operator-only `gnome_deck.manual_recovery` workflow in [the supervised action guide](../../docs/SUPERVISED.md#phase-6b-persistent-recovery-reference-for-a-real-manual-change) saves a reviewed pointer-speed baseline in a private local record before the user changes it. It rejects stale proposals and existing files and allows read-only inspection after interruption. It never writes Windows settings. Use separate consent for collection and storage, confirm the same real device/account/session, and do not infer causation or automatically restore a value from a matching observation. No automatic apply or rollback command is available.
