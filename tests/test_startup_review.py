@@ -1,12 +1,18 @@
 from __future__ import annotations
 
 import copy
+import io
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from contextlib import redirect_stdout, redirect_stderr
+from unittest.mock import patch
 
-from gnome_deck.startup_review import ReviewError, manual_review, read_json, summarize_startup
+from gnome_deck.startup_review import (
+    ReviewError, main, manual_review, plan_selection, read_json, review_context, summarize_startup,
+)
 
 
 def snapshot(names: bool = True) -> dict:
@@ -134,6 +140,75 @@ class StartupReviewTests(unittest.TestCase):
                     read_json(path)
             with self.assertRaises(ReviewError):
                 read_json(Path(directory))
+
+    def test_context_is_deterministic_and_preserves_review(self) -> None:
+        data = review()
+        before = copy.deepcopy(data)
+        result = review_context(data)
+        digest = result.pop("review_digest")
+        self.assertRegex(digest, r"^[0-9a-f]{64}$")
+        self.assertEqual(result, manual_review(data))
+        self.assertEqual(digest, review_context(copy.deepcopy(data))["review_digest"])
+        self.assertEqual(data, before)
+
+    def test_selection_reuses_only_reviewed_values_in_local_order(self) -> None:
+        data = review()
+        context = review_context(data)
+        proposal = {"schema_version": 1, "review_digest": context["review_digest"], "selected_ids": [2, 1]}
+        before = copy.deepcopy(proposal)
+        result = plan_selection(data, proposal)
+        self.assertEqual(result["items"], context["items"][:2])
+        self.assertEqual(result["authorization"], "none")
+        self.assertEqual(result["effect"], "manual_advice")
+        self.assertEqual(proposal, before)
+        self.assertEqual(plan_selection(data, {**proposal, "selected_ids": []})["items"], [])
+
+    def test_selection_cannot_choose_non_candidates(self) -> None:
+        data = review()
+        proposal = {"schema_version": 1, "review_digest": review_context(data)["review_digest"]}
+        for ids in ([3], [4], [5], [6], [7], [8], [1, 3], [1, 1], [True],
+                    [1.0], ["1"], [{}], "1", None, [1] * 129):
+            with self.subTest(ids=ids), self.assertRaises(ReviewError):
+                plan_selection(data, {**proposal, "selected_ids": ids})
+
+    def test_selection_rejects_changed_review_and_claimed_authority(self) -> None:
+        data = review()
+        proposal = {"schema_version": 1, "review_digest": review_context(data)["review_digest"],
+                    "selected_ids": [1]}
+        for extra in ({"schema_version": True}, {"review_digest": "0" * 64},
+                      {"authorization": "approved"}, {"desired": "enabled"},
+                      {"path": "private.json"}, {"command": "execute"}):
+            with self.subTest(extra=extra), self.assertRaises(ReviewError):
+                plan_selection(data, {**proposal, **extra})
+        for field, value in (("current", "unknown"), ("preference", "keep"),
+                             ("control", "background_toggle")):
+            changed = copy.deepcopy(data)
+            changed["items"][0][field] = value
+            with self.subTest(field=field), self.assertRaises(ReviewError):
+                plan_selection(changed, proposal)
+
+    def test_plan_cli_uses_explicit_files_and_rejects_bad_selection(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "review.json"
+            proposal = Path(directory) / "selection.json"
+            source.write_text(json.dumps(review()), encoding="utf-8")
+            with patch.object(sys, "argv", ["startup_review", "context", str(source)]), \
+                 redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(main(), 0)
+                context = json.loads(output.getvalue())
+            proposal.write_text(json.dumps({
+                "schema_version": 1, "review_digest": context["review_digest"], "selected_ids": [2],
+            }), encoding="utf-8")
+            args = ["startup_review", "plan", str(source), str(proposal)]
+            with patch.object(sys, "argv", args), redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(main(), 0)
+                self.assertEqual(json.loads(output.getvalue())["items"], [context["items"][1]])
+            proposal.write_text('{"selected_ids":[],"selected_ids":[1]}', encoding="utf-8")
+            with patch.object(sys, "argv", args), redirect_stderr(io.StringIO()), \
+                 redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(main(), 2)
+                self.assertEqual(output.getvalue(), "")
+            self.assertEqual(json.loads(source.read_text(encoding="utf-8")), review())
 
 
 if __name__ == "__main__":
