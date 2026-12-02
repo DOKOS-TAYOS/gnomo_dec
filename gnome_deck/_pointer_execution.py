@@ -6,9 +6,11 @@ an OS permission boundary, an assistant tool, or a supported CLI.
 from __future__ import annotations
 
 import ctypes
+import json
 import os
 import re
 import secrets
+import socket
 import sys
 import threading
 import time
@@ -67,6 +69,27 @@ class Scope:
                 or type(self.max_attempts) is not int or not 1 <= self.max_attempts <= 8
                 or type(self.ttl_seconds) is not int or not 1 <= self.ttl_seconds <= 300):
             raise RecordError("Invalid autonomous scope")
+
+
+def _record_observation(path: Path, intent: Intent, observed: int) -> None:
+    """Save a separate readback receipt; it is evidence, never authority."""
+    observed = validate_speed(observed)
+    if observed != intent.desired:
+        raise RecordError("Observed value differs from intent")
+    receipt = path.with_suffix(".observed.json")
+    raw = json.dumps({
+        "schema_version": 1,
+        "intent_digest": intent.digest,
+        "status": "desired_observed",
+        "observed": observed,
+    }, sort_keys=True).encode("ascii") + b"\n"
+    with receipt.open("xb") as stream:
+        stream.write(raw)
+        stream.flush()
+        os.fsync(stream.fileno())
+    with receipt.open("rb") as stream:
+        if stream.read(len(raw) + 1) != raw:
+            raise RecordError("Observation receipt readback failed")
 
 
 class PointerSession:
@@ -179,8 +202,11 @@ class PointerSession:
             self._check_expiry()
             self._attempts += 1
             _write_speed(desired)
-            if self._read() != desired:
+            observed = self._read()
+            if observed != desired:
                 raise RecordError("Write outcome uncertain; inspect recovery reference")
+            _record_observation(path, intent, observed)
+            self._guard()
             self._expected = desired
             if self._scope is None:
                 self._deadline = None
@@ -254,9 +280,65 @@ def _console_session() -> int:
         raise RecordError("Local console preflight unavailable") from None
 
 
+# Only an independently established, already connected stream is accepted.
+# This code does not listen, connect, authenticate a peer or launch a proposer.
+CHANNEL_TIMEOUT_SECONDS = 30
+
+
+def _receive_exact(channel: socket.socket, size: int, deadline: int,
+                   *, allow_eof: bool = False) -> bytes | None:
+    result = bytearray()
+    while len(result) < size:
+        remaining = (deadline - time.monotonic_ns()) / 1_000_000_000
+        if remaining <= 0:
+            raise RecordError("Proposal channel timed out")
+        channel.settimeout(remaining)
+        chunk = channel.recv(size - len(result))
+        if not chunk:
+            if allow_eof and not result:
+                return None
+            raise RecordError("Incomplete proposal frame")
+        result.extend(chunk)
+    if time.monotonic_ns() >= deadline:
+        raise RecordError("Proposal channel timed out")
+    return bytes(result)
+
+
+def _serve_channel(session: PointerSession, channel: socket.socket) -> None:
+    """Handle a bounded request at a time; missing receipt means unknown outcome.
+
+    The caller owns the connected stream and must close it. No listener or
+    credentials are created. Approval input remains on the trusted terminal.
+    """
+    try:
+        while True:
+            session._guard()
+            session._check_expiry()
+            deadline = time.monotonic_ns() + CHANNEL_TIMEOUT_SECONDS * 1_000_000_000
+            if session._deadline is not None:
+                deadline = min(deadline, session._deadline)
+            header = _receive_exact(channel, 2, deadline, allow_eof=True)
+            if header is None:
+                return
+            size = int.from_bytes(header, "big")
+            if not 1 <= size <= MAX_PROPOSAL_BYTES:
+                raise RecordError("Invalid proposal frame size")
+            raw = _receive_exact(channel, size, deadline)
+            assert raw is not None
+            intent = session.apply(raw)
+            channel.settimeout(CHANNEL_TIMEOUT_SECONDS)
+            # O = desired value observed and receipt saved; D = declined.
+            # Any exception closes the session without claiming no change.
+            channel.sendall(b"O" if intent is not None else b"D")
+            if intent is None:
+                return
+    finally:
+        session.stop()
+
+
 def _operator_session(
     directory: Path, target_alias: str, reviewed_revision: str, *,
-    scope: Scope | None = None,
+    scope: Scope | None = None, channel: socket.socket | None = None,
 ) -> None:
     """Private terminal host for future acceptance, not a released command.
 
@@ -273,6 +355,10 @@ def _operator_session(
         raise RecordError("Expected reviewed revision SHA")
     if scope is not None and type(scope) is not Scope:
         raise RecordError("Invalid scope")
+    if channel is not None:
+        if not isinstance(channel, socket.socket) or channel.getsockopt(socket.SOL_SOCKET, socket.SO_TYPE) != socket.SOCK_STREAM:
+            raise RecordError("Expected a connected stream socket")
+        channel.getpeername()  # No listener or address selection by the proposer.
     print(f"Reviewed revision (operator assertion): {reviewed_revision}")
     print("Confirm proposer has NO access to this terminal, code, directory or device controls.")
     print("Confirm private stable recovery directory, ordinary user and applicable policy.")
@@ -304,6 +390,10 @@ def _operator_session(
                              review=review if scope is None else None, scope=scope,
                              review_scope=review_scope if scope is not None else None)
     try:
+        if channel is not None:
+            print("Connected proposal channel; approvals remain local. Interrupt to stop.", flush=True)
+            _serve_channel(session, channel)
+            return
         while True:
             print("Paste one proposal JSON line, or type STOP:", flush=True)
             line = sys.stdin.readline(MAX_PROPOSAL_BYTES + 1)
