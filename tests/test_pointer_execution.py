@@ -3,6 +3,7 @@ from __future__ import annotations
 import ctypes
 import io
 import json
+import socket
 import tempfile
 import unittest
 from pathlib import Path
@@ -16,6 +17,10 @@ from gnome_deck.windows_settings import SETTING, SettingError
 
 def proposal(desired: int) -> bytes:
     return json.dumps({"schema_version": 1, "setting": SETTING, "desired": desired}).encode()
+
+
+def frame(payload: bytes) -> bytes:
+    return len(payload).to_bytes(2, "big") + payload
 
 
 class NativeAdapterTests(unittest.TestCase):
@@ -97,6 +102,10 @@ class PointerSessionTests(unittest.TestCase):
         first = session.apply(proposal(12))
         self.assertEqual(first, read_record(self.directory / "01.json"))
         self.review.assert_called_once_with(first, self.binding)
+        self.assertEqual(json.loads((self.directory / "01.observed.json").read_text()), {
+            "schema_version": 1, "intent_digest": first.digest,
+            "status": "desired_observed", "observed": 12,
+        })
         second = session.apply(proposal(10))
         self.assertEqual(second, read_record(self.directory / "02.json"))
         self.assertEqual(self.review.call_count, 2)
@@ -217,11 +226,97 @@ class PointerSessionTests(unittest.TestCase):
                 with self.assertRaises(expected):
                     session.apply(proposal(12))
                 self.assertEqual(read_record(self.directory / "01.json").before, 10)
+                self.assertFalse((self.directory / "01.observed.json").exists())
                 with self.assertRaises(RecordError):
                     session.apply(proposal(13))
                 with self.assertRaises(RecordError):
                     self.supervised()
                 self.write.assert_called_once_with(12)
+
+    def test_failed_intent_persistence_prevents_native_write(self) -> None:
+        session = self.supervised()
+        with patch.object(pilot.os, "fsync", side_effect=OSError("disk failure")):
+            with self.assertRaises(OSError):
+                session.apply(proposal(12))
+        self.write.assert_not_called()
+        self.assertFalse((self.directory / "01.observed.json").exists())
+        with self.assertRaises(RecordError):
+            session.apply(proposal(13))
+
+    def test_failed_receipt_persistence_stops_after_write(self) -> None:
+        session = self.supervised()
+        with patch.object(pilot, "_record_observation", side_effect=OSError("disk failure")):
+            with self.assertRaises(OSError):
+                session.apply(proposal(12))
+        self.write.assert_called_once_with(12)
+        self.assertEqual(self.speed, 12)
+        self.assertEqual(read_record(self.directory / "01.json").before, 10)
+        self.assertFalse((self.directory / "01.observed.json").exists())
+        with self.assertRaises(RecordError):
+            session.apply(proposal(13))
+        with self.assertRaises(RecordError):
+            self.supervised()
+
+    def test_connected_channel_applies_preapproved_proposals(self) -> None:
+        session = self.autonomous(pilot.Scope(8, 14, 2, 60))
+        server, client = socket.socketpair()
+        with server, client:
+            client.sendall(frame(proposal(12)) + frame(proposal(13)))
+            client.shutdown(socket.SHUT_WR)
+            pilot._serve_channel(session, server)
+            client.settimeout(1)
+            replies = client.recv(2)
+            if len(replies) == 1:
+                replies += client.recv(1)
+            self.assertEqual(replies, b"OO")
+        self.review_scope.assert_called_once()
+        self.review.assert_not_called()
+        self.assertEqual(self.write.call_count, 2)
+        self.assertEqual(self.speed, 13)
+        self.assertTrue((self.directory / "02.observed.json").is_file())
+        with self.assertRaises(RecordError):
+            session.apply(proposal(14))
+
+    def test_bad_frames_stop_without_read_or_write(self) -> None:
+        for payload in (b"\x00\x00", (1025).to_bytes(2, "big"), b"\x00",
+                        b"\x00\x08{}", frame(b'{"approval":true}')):
+            with self.subTest(payload=payload):
+                session = self.supervised()
+                self.read.reset_mock()
+                server, client = socket.socketpair()
+                with server, client:
+                    client.sendall(payload)
+                    client.shutdown(socket.SHUT_WR)
+                    with self.assertRaises(RecordError):
+                        pilot._serve_channel(session, server)
+                self.read.assert_not_called()
+                self.write.assert_not_called()
+                self.assertEqual(list(self.directory.iterdir()), [])
+                with self.assertRaises(RecordError):
+                    session.apply(proposal(12))
+
+    def test_channel_timeout_stops_without_read_or_write(self) -> None:
+        session = self.supervised()
+        self.read.reset_mock()
+        server, client = socket.socketpair()
+        with server, client, patch.object(pilot, "CHANNEL_TIMEOUT_SECONDS", 0):
+            with self.assertRaisesRegex(RecordError, "timed out"):
+                pilot._serve_channel(session, server)
+        self.read.assert_not_called()
+        self.write.assert_not_called()
+
+    def test_lost_reply_preserves_evidence_and_disallows_replay(self) -> None:
+        session = self.supervised()
+        payload = proposal(12)
+        channel = Mock(spec=socket.socket)
+        channel.recv.side_effect = [len(payload).to_bytes(2, "big"), payload]
+        channel.sendall.side_effect = BrokenPipeError()
+        with self.assertRaises(BrokenPipeError):
+            pilot._serve_channel(session, channel)
+        self.write.assert_called_once_with(12)
+        self.assertTrue((self.directory / "01.observed.json").is_file())
+        with self.assertRaises(RecordError):
+            session.apply(proposal(12))
 
     def test_release_gate_blocks_session_before_any_read(self) -> None:
         with patch.object(pilot, "_NATIVE_WRITES_ENABLED", False):
@@ -346,6 +441,31 @@ class OperatorHostTests(unittest.TestCase):
                 self.assertEqual(prompt.call_count, 3)
                 write.assert_called_once_with(12)
                 self.assertEqual(read_record(Path(directory) / "01.json").before, 10)
+
+    def test_channel_proposals_do_not_supply_local_approval(self) -> None:
+        server, client = socket.socketpair()
+        with server, client, tempfile.TemporaryDirectory() as directory:
+            client.sendall(frame(proposal(12)))
+            client.shutdown(socket.SHUT_WR)
+            speed = 10
+
+            def fake_write(desired: int) -> None:
+                nonlocal speed
+                speed = desired
+
+            with patch.object(pilot, "_NATIVE_WRITES_ENABLED", True), \
+                 patch.object(pilot, "_require_terminal"), \
+                 patch("gnome_deck.manual_recovery._require_terminal"), \
+                 patch.object(pilot, "_console_session", return_value=7), \
+                 patch.object(pilot, "read_speed", side_effect=lambda: speed), \
+                 patch.object(pilot, "_write_speed", side_effect=fake_write) as write, \
+                 patch("builtins.input", side_effect=["ISOLATED", "READ", "APPLY"]) as prompt, \
+                 redirect_stdout(io.StringIO()):
+                pilot._operator_session(Path(directory), "desktop", "a" * 40, channel=server)
+            self.assertEqual(prompt.call_count, 3)
+            write.assert_called_once_with(12)
+            client.settimeout(1)
+            self.assertEqual(client.recv(1), b"O")
 
     def test_declined_isolation_or_read_has_no_probe(self) -> None:
         for responses in (["NO"], ["ISOLATED", "NO"]):
