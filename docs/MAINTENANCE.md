@@ -34,7 +34,7 @@ An action must be a typed identifier and constrained arguments, exact target, ef
 | Measured graphics comparison | Offline frame-interval comparison and conservative PresentMon CSV import; live capture and automatic tuning pending |
 | Measured non-graphics comparison | Fixed-workload numeric analysis and shared Pareto helper; actual workload measurements pending |
 | Portable preferences | Strict local JSON profile resolution; manual persistence; client integration pending |
-| Assistant capabilities | Provider-independent preflight and deterministic report evaluation; live client integration pending |
+| Assistant capabilities | Provider-independent preflight, deterministic report evaluation and operator-mediated read bridge across supported platforms; physical/client acceptance and live integration pending |
 | Proposer isolation | Disconnected Windows Sandbox lab profile, typed manual proposal import and acceptance procedure; effective boundary unverified |
 | Linux and SteamOS | Operator-run Linux snapshot and bounded monitor; manual transfer guidance; hosted Linux CI; physical SteamOS and optional-sensor acceptance pending |
 | macOS | Operator-run native snapshot and bounded monitor; hosted arm64/Intel CI; physical Mac, battery/sensor and translated execution acceptance pending |
