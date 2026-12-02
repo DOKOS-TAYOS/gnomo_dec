@@ -37,6 +37,20 @@ Hardware model, OS build, application version and selected measurements often su
 
 Ask what a measurement means, whether it is normal for the workload, and how confident the assistant is. For example, high GPU use during gaming is not automatically a fault; a repeated change in frame times is more relevant to smoothness than a single average FPS number. The assistant should distinguish a measurement from a hypothesis and explain how to test the latter. Keep a known-good configuration and record each change.
 
+## Evaluate one change from start to finish
+
+You do not need to use every helper. For a real optimization, start with the actual goal and a known-good configuration.
+
+1. Choose the [capability preflight](CAPABILITIES.md) and, if useful, resolve a reviewed [preference profile](PROFILES.md). A preference is not permission.
+2. Collect only necessary observations, manually or through the [read bridge](ASSISTANT_BRIDGE.md). You run the local bridge and decide whether to share a result.
+3. Review one specific change. For Windows pointer speed, use the [manual recovery workflow](SUPERVISED.md#phase-6d-operator-reviewed-chat-proposals-and-manual-reversal); for startup/background preferences, use the [batch review](../tools/windows/README.md#select-a-reviewed-batch-with-an-assistant). Retain original values locally and confirm dependencies.
+4. For performance claims, agree on the workload, hard constraints and repeated measurements before changing anything. Use the [graphics comparator](FRAME_COMPARISON.md) or [fixed-workload comparator](WORKLOAD_COMPARISON.md), with the original configuration as the baseline. Change only the intended setting using the supported UI, then repeat the agreed tests.
+5. Review the baseline comparison, uncertainty, correctness, stability and practical benefit. Keep or restore the setting only after a fresh decision; check the current value first. For accessibility preferences, user comfort may be the goal rather than performance.
+
+The helpers are optional and independent; no automatic device changes or benchmark runs are performed. If you have no local runtime, the same workflow works with plain-language guidance and manually supplied observations.
+
+For physical-device and assistant acceptance, follow the [read bridge acceptance checklist](ASSISTANT_BRIDGE.md#physical-device-and-client-acceptance), then exercise the applicable proposal/recovery and measurement steps with user-controlled test data. Report only non-sensitive pass/fail/not-tested outcomes and the exact trusted revision. Synthetic software tests do not establish device behavior or an independent permission boundary.
+
 ## Updating and removal
 
 Follow the local bootstrap for approved updates and private-data handling. For chat-only mode, use a trusted reviewed current revision; a manually supplied snapshot may become stale. Removing a local copy does not reverse OS or app changes. Use documented recovery steps for each change.
