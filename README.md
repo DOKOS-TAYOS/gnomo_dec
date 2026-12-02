@@ -6,7 +6,7 @@ A Windows-first, provider-independent AI instruction library for configuring, di
 
 ## Start here
 
-- **Chat only:** use [PUBLIC_PROJECT_INSTRUCTIONS.md](PUBLIC_PROJECT_INSTRUCTIONS.md) with the verified public repository URL once available, or supply this snapshot's `AGENTS.md` and the selected files manually. The assistant reads only the needed instructions. You perform any device changes yourself.
+- **Chat only:** follow [PUBLIC_PROJECT_INSTRUCTIONS.md](PUBLIC_PROJECT_INSTRUCTIONS.md) with authorized repository access or the small, reviewed manual snapshot described there. The assistant retrieves only the files needed for your task. You perform any device changes yourself.
 - **Local agent:** download or clone the verified repository only when local tools are useful. Follow [BOOTSTRAP.md](BOOTSTRAP.md). No fork or account is required for a public clone. Do not grant blanket administrator rights.
 - **Learn or customize:** read [docs/USER_GUIDE.md](docs/USER_GUIDE.md), [docs/SPECIFICATION.md](docs/SPECIFICATION.md), and [docs/MAINTENANCE.md](docs/MAINTENANCE.md).
 

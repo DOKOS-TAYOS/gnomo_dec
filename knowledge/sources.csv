@@ -63,3 +63,8 @@ S-MAC-CPU-STATES,Apple XNU,Mach CPU state definitions,https://github.com/apple-o
 S-MAC-VM-STAT,Apple Developer,Viewing Virtual Memory Usage,https://developer.apple.com/library/archive/documentation/Performance/Conceptual/ManagingMemory/Articles/VMPages.html,2026-12-01,read,Archived documentation of one-shot vm_stat output and page size
 S-MAC-VM-COUNTERS,Apple XNU,Mach virtual memory statistics definitions,https://github.com/apple-oss-distributions/xnu/blob/main/osfmk/mach/vm_statistics.h,2026-12-01,read,Memory page counter semantics including compressor occupancy
 S-MAC-VM-MANUAL,Xcode man pages mirror,vm_stat manual,https://keith.github.io/xcode-man-pages/vm_stat.1.html,2026-12-01,read,Mirrored manual; verify installed release and actual output
+S-WIN-ARCH,Microsoft Support,Help with installing printers on ARM PCs,https://support.microsoft.com/en-us/windows/hardware/printer/help-with-installing-printers-on-arm-pcs,2026-12-02,read,System type identifies ARM-based processor
+S-DOTNET-ARCH,Microsoft Learn,RuntimeInformation class,https://learn.microsoft.com/dotnet/api/system.runtime.interopservices.runtimeinformation,2026-12-02,read,Separate OS and process architecture; check runtime version
+S-UNAME-ARCH,GNU Coreutils,uname manual via man7.org,https://man7.org/linux/man-pages/man1/uname.1.html,2026-12-02,read,Machine hardware name from calling environment
+S-MAC-ARCH,Apple Support,Mac computers with Apple silicon,https://support.apple.com/en-us/116943,2026-12-02,read,About This Mac distinguishes Apple chip and Intel processor
+S-MAC-APP-ARCH,Apple Support,Using Intel-based apps on a Mac with Apple silicon,https://support.apple.com/en-us/102527,2026-12-02,read,Finder Kind and version-specific Rosetta compatibility
