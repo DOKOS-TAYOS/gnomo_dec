@@ -19,6 +19,8 @@ The [supervised simulator](SUPERVISED.md) implements a testable in-memory lifecy
 
 An action must be a typed identifier and constrained arguments, exact target, effect/risk classification, preconditions, expected result, backup/rollback and verification. Authorization must be bound to the exact approved plan (including target, revision, arguments, expiration and allowed effect); fail closed on drift. Separate read-only collection from privilege escalation. Use explicit allowlists and never execute arbitrary generated shell or downloaded code. A client with unrestricted shell can bypass a library: do not claim enforcement unless the execution boundary actually prevents bypass. Test malformed input, prompt-injection content, path/symlink traversal, privilege mismatch, interrupted operations and failed recovery on a disposable Windows VM before offering change automation.
 
+The private `gnome_deck/_pointer_execution.py` pilot shares one executor between supervised review and bounded autonomy. It reuses `manual_recovery.py` and `windows_settings.py`, accepts typed proposals over an independently established stream or operator terminal, and preserves intent and readback receipts. `tests/test_pointer_execution.py` exercises synthetic state, fixed native arguments, approval and transport failures without changing device settings. Run `python -m unittest discover -s tests -p test_pointer_execution.py -v` for targeted regressions, followed by the full validation commands above. Keep the native release gate false in the default branch until the [actual mutation acceptance gate](SUPERVISED.md#release-gate-for-actual-mutations) is met. Integration of disabled source is not release or authorization of a mutation tool.
+
 ## Coverage and limitations
 
 | Item | Location / status |
@@ -29,7 +31,7 @@ An action must be a typed identifier and constrained arguments, exact target, ef
 | Tool/source maintenance | This document and knowledge registries |
 | Routing validation | `gnome_deck/`, `tests/` |
 | Local diagnostics | Windows inventory and bounded performance capture; see helper guide and CI for validation scope |
-| Supervised and bounded autonomous action policy | Existing simulations and disabled native pointer pilot; trusted terminal host staged, independent enforcement and acceptance pending |
+| Supervised and bounded autonomous action policy | Existing simulations and disabled native pointer pilot; trusted terminal host, connected proposal stream and receipt inspection staged; independent client/launcher enforcement and acceptance pending |
 | Real settings adapter | Read-only pointer speed and partial Run inventory; manual review and persistent recovery reference; disabled native pointer setter under development, no released write command |
 | Measured graphics comparison | Offline frame-interval comparison and conservative PresentMon CSV import; live capture and automatic tuning pending |
 | Measured non-graphics comparison | Fixed-workload numeric analysis and shared Pareto helper; actual workload measurements pending |
