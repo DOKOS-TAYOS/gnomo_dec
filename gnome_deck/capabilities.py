@@ -111,21 +111,17 @@ def assess(report: Any) -> dict[str, Any]:
     if report["instruction_source"] != "trusted_revision":
         blockers.append("trusted_instructions_required")
         next_step = "obtain_exact_trusted_files"
-    elif action == "device_write":
-        blockers.append("device_writes_not_implemented")
-        if effect == "read":
-            next_step = "explain"
-        elif report["operator_authority"] == "denied":
-            next_step = "explain"
-        else:
-            next_step = "manual_guidance"
-    elif action == "manual_change":
+    elif action in ("device_write", "manual_change"):
+        if action == "device_write":
+            blockers.append("device_writes_not_implemented")
         if effect == "read":
             blockers.append("route_effect_insufficient")
         elif report["operator_authority"] == "denied":
             blockers.append("operator_authority_denied")
         else:
             next_step = "manual_guidance"
+            if report["target"] != "confirmed_target":
+                blockers.append("target_not_confirmed")
             if report["operator_authority"] != "confirmed":
                 blockers.append("confirm_operator_authority_before_change")
     elif action == "device_read":
