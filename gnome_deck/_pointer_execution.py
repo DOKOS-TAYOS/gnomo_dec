@@ -90,6 +90,7 @@ class PointerSession:
             raise RecordError("Select exactly one authorization mode")
         if scope is not None and type(scope) is not Scope:
             raise RecordError("Invalid scope")
+        directory = directory.absolute()
         if directory.is_symlink() or not directory.is_dir() or any(directory.iterdir()):
             raise RecordError("Expected an empty private recovery directory; resolve prior records")
         self._directory = directory
