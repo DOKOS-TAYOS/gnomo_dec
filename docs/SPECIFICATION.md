@@ -14,7 +14,7 @@ Reduce time and repeated research involved in configuring new devices, diagnosin
 - Use empirical device measurements and comparable benchmarks for performance; official version-specific sources for setting semantics and compatibility. Record evidence date, limitations and measurement conditions; distinguish unknowns from observations.
 - Group independent questions, adapt language and units to expertise, use native forms/selectors/visuals only when useful and available, provide text alternatives. No preference selection equals permission.
 - Keep private profiles and diagnostics outside public checkout; minimize, redact and review any uploaded data.
-- Separate plans from execution; require scoped approvals, preconditions, backup/rollback strategy, postcondition checks, timeouts, audit trail and stop conditions for any future change tool. Security-critical and irreversible changes require special handling; this snapshot has no mutation executor.
+- Separate plans from execution; require scoped approvals, preconditions, backup/rollback strategy, postcondition checks, timeouts, audit trail and stop conditions for any future change tool. Security-critical and irreversible changes require special handling; this snapshot has no enabled mutation executor. A disabled Windows pointer-speed pilot implements the development lifecycle and connected proposal contract; it does not extend the supported route effects or establish independent enforcement. See [SUPERVISED.md](SUPERVISED.md).
 
 ## Architecture and stages
 
