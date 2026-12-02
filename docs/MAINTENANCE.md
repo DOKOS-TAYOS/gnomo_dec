@@ -37,7 +37,7 @@ An action must be a typed identifier and constrained arguments, exact target, ef
 | Assistant capabilities | Provider-independent preflight and deterministic report evaluation; live client integration pending |
 | Proposer isolation | Disconnected Windows Sandbox lab profile, typed manual proposal import and acceptance procedure; effective boundary unverified |
 | Linux and SteamOS | Operator-run Linux snapshot and bounded monitor; manual transfer guidance; hosted Linux CI; physical SteamOS and optional-sensor acceptance pending |
-| macOS | Operator-run native snapshot; hosted arm64/Intel CI; physical Mac and translated execution acceptance pending |
+| macOS | Operator-run native snapshot and bounded monitor; hosted arm64/Intel CI; physical Mac, battery/sensor and translated execution acceptance pending |
 | End-to-end clients and automatic tuning | Pending implementation and testing |
 
 The canonical remote is DOKOS-TAYOS/gnomo_dec. Verify branch, conflicts, protections and CI before subsequent integration. Public-reference access depends on repository visibility; do not make a private repository public without owner authorization.

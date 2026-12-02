@@ -4,7 +4,6 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import statistics
 import sys
 import time
 from pathlib import Path
@@ -12,7 +11,8 @@ from typing import Any
 
 from .linux_diagnostics import DiagnosticError, _memory, _read_text
 
-MAX_SAMPLES = 30
+from .sampling import MAX_SAMPLES, summarize as _summarize
+
 MAX_COUNTER = 2**64 - 1
 UNSIGNED = re.compile(r"[0-9]{1,20}", re.ASCII)
 SIGNED = re.compile(r"-?[0-9]{1,20}", re.ASCII)
@@ -105,20 +105,6 @@ def _battery(index: int) -> dict[str, int | None]:
     if _integer(_text(root + "/present"), 0, 1) != 1:
         return dict.fromkeys(result)
     return result
-
-
-def _summarize(values: list[int | float | None], requested: bool = True) -> dict[str, Any]:
-    observed = [value for value in values if value is not None]
-    state = ("not_requested" if not requested else "unavailable" if not observed
-             else "partial" if len(observed) < len(values) else "observed")
-    return {
-        "state": state,
-        "observed_samples": len(observed),
-        "missing_samples": len(values) - len(observed),
-        "min": min(observed) if observed else None,
-        "mean": statistics.mean(observed) if observed else None,
-        "max": max(observed) if observed else None,
-    }
 
 
 def collect(sample_count: int = 6, interval_seconds: int = 2, *,
