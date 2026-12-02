@@ -142,3 +142,24 @@ Exit 2 means invalid/unavailable/interrupted input or read; a declined operation
 ## Phase 6C: separate proposal data and isolation laboratory
 
 The operator can import a strictly typed external pointer-speed proposal into the existing manual recovery workflow. See [the isolation laboratory](ISOLATION.md) for the proposal schema, disconnected Windows Sandbox profile and manual host/guest boundary checks. No external proposal is an approval, target selection or executable instruction. The release gate for a real writer remains unchanged; static profile validation and parser tests do not establish effective isolation.
+
+## Phase 6D: operator-reviewed chat proposals and manual reversal
+
+The same three-field proposal schema in [the isolation guide](ISOLATION.md) can be pasted as a single JSON line into an independently launched local recovery helper. This avoids creating a separate proposal file. The assistant proposes only the desired value; the user independently selects the private record path and target alias. An illustrative invocation is:
+
+```text
+python -m gnome_deck.manual_recovery prepare-pasted PRIVATE_DIR/pointer.json desktop
+```
+
+Paste the JSON only at the helper's data prompt. It uses the existing bounded parser, rejects invalid input before consent, and displays the proposed value. It then requires READ for the native reads and RECORD for saving the exact before/desired pair. Terminal checks are not independent authorization enforcement. As before, the operator checks the original value immediately before making any change through Windows Settings, then uses inspect to verify the result.
+
+For a later user-requested manual reversal, preserve the original reference and choose a new filename:
+
+```text
+python -m gnome_deck.manual_recovery prepare-undo PRIVATE_DIR/undo.json desktop PRIVATE_DIR/pointer.json
+python -m gnome_deck.manual_recovery inspect PRIVATE_DIR/undo.json desktop
+```
+
+The reversal reads the trusted original record, checks its target alias and requires a fresh local observation equal to the original proposal's desired value. If the original value is already observed or a different value is observed, it stops without preparing a reversal. A matching value does not establish who changed it; the user must independently establish that a reversal is appropriate and safe. A fresh review, expiry check, reread and exclusive new record creation reuse the existing prepare mechanism. The new reference records the current value and intended original value in the same schema; it is not an approval or a linked transaction journal. Neither reference is overwritten. No automatic application or rollback occurs. Do not retry on ambiguous state or replace an unresolved record.
+
+The two proposal input paths and the reversal path share validation and persistence. Tests cover malformed pasted input, consent, original-record preservation, wrong target, drift, decline and expiration. Actual physical desktop and independent execution-boundary acceptance remain pending.

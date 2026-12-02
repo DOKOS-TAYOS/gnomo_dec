@@ -192,8 +192,9 @@ class ManualRecoveryTests(unittest.TestCase):
              patch.object(sys, "platform", "win32"), \
              patch.object(sys.stdin, "isatty", return_value=True), \
              patch.object(sys.stdout, "isatty", return_value=True), \
+             patch.object(sys.stderr, "isatty", return_value=True), \
              patch.object(recovery, "_interactive_read_consent") as consent, \
-             patch.object(recovery, "prepare") as prepare, redirect_stderr(io.StringIO()):
+             patch.object(recovery, "prepare") as prepare, patch("builtins.print"):
             self.assertEqual(recovery.main(), 2)
             consent.assert_not_called()
             prepare.assert_not_called()
@@ -205,6 +206,7 @@ class ManualRecoveryTests(unittest.TestCase):
         with patch.object(sys, "argv", args), patch.object(sys, "platform", "win32"), \
              patch.object(sys.stdin, "isatty", return_value=True), \
              patch.object(sys.stdout, "isatty", return_value=True), \
+             patch.object(sys.stderr, "isatty", return_value=True), \
              patch.object(recovery, "_interactive_read_consent", return_value=False), \
              patch.object(recovery, "prepare") as prepare, patch("builtins.print"):
             self.assertEqual(recovery.main(), 0)
@@ -212,6 +214,7 @@ class ManualRecoveryTests(unittest.TestCase):
         with patch.object(sys, "argv", args), patch.object(sys, "platform", "win32"), \
              patch.object(sys.stdin, "isatty", return_value=True), \
              patch.object(sys.stdout, "isatty", return_value=True), \
+             patch.object(sys.stderr, "isatty", return_value=True), \
              patch.object(recovery, "_interactive_read_consent", return_value=True), \
              patch.object(recovery, "prepare", return_value=None) as prepare, patch("builtins.print"):
             self.assertEqual(recovery.main(), 0)
@@ -225,6 +228,100 @@ class ManualRecoveryTests(unittest.TestCase):
              patch.object(recovery, "read_proposal") as read, redirect_stderr(io.StringIO()):
             self.assertEqual(recovery.main(), 2)
             read.assert_not_called()
+
+    def test_paste_uses_existing_proposal_parser(self) -> None:
+        valid = '{"schema_version":1,"setting":"windows.mouse.pointer_speed","desired":12}'
+        for raw, expected in ((valid + "\n", 12), (valid, None),
+                              (valid.replace('"desired":12', '"desired":true') + "\n", None),
+                              ('{"authorization":"all"}\n', None), ("x" * 1025 + "\n", None)):
+            stream = io.StringIO(raw)
+            with patch.object(sys, "stdin", stream), patch.object(
+                recovery, "_require_terminal"
+            ), patch("builtins.print"):
+                if expected is None:
+                    with self.assertRaises(ValueError):
+                        recovery._paste_proposal()
+                else:
+                    self.assertEqual(recovery._paste_proposal(), expected)
+
+    def test_pasted_proposal_needs_consent_and_review(self) -> None:
+        args = ["manual_recovery", "prepare-pasted", str(self.path), "desktop"]
+        for allowed in (False, True):
+            with patch.object(sys, "argv", args), patch.object(sys, "platform", "win32"), \
+                 patch.object(recovery, "_paste_proposal", return_value=12), \
+                 patch.object(recovery, "_interactive_read_consent", return_value=allowed), \
+                 patch.object(recovery, "prepare", return_value=None) as prepare, \
+                 patch("builtins.print"):
+                self.assertEqual(recovery.main(), 0)
+                if allowed:
+                    prepare.assert_called_once_with(self.path, "desktop", 12, recovery._terminal_review)
+                else:
+                    prepare.assert_not_called()
+        self.assertFalse(self.path.exists())
+
+    def test_undo_is_a_new_review_and_preserves_original(self) -> None:
+        original = self.prepare()
+        saved = self.path.read_bytes()
+        destination = self.path.with_name("undo.json")
+        reader = Mock(return_value=12)
+        review = Mock(return_value=True)
+        undo = recovery.prepare_undo(self.path, destination, "desktop", review, reader=reader)
+        assert undo is not None
+        self.assertEqual((undo.before, undo.desired), (12, 10))
+        self.assertNotEqual(undo.digest, original.digest)
+        self.assertEqual(recovery.read_record(destination), undo)
+        self.assertEqual(self.path.read_bytes(), saved)
+        review.assert_called_once_with(undo)
+        self.assertEqual(reader.call_count, 2)
+
+    def test_undo_rejects_mismatch_and_preserves_both_records(self) -> None:
+        self.prepare()
+        saved = self.path.read_bytes()
+        destination = self.path.with_name("undo.json")
+        review = Mock(return_value=True)
+        for value in (10, 15):
+            with self.assertRaises(recovery.RecordError):
+                recovery.prepare_undo(self.path, destination, "desktop", review, reader=lambda: value)
+        review.assert_not_called()
+        reader = Mock(return_value=12)
+        for target, path in (("other", destination), ("desktop", self.path)):
+            with self.assertRaises(recovery.RecordError):
+                recovery.prepare_undo(self.path, path, target, review, reader=reader)
+        reader.assert_not_called()
+        self.assertFalse(destination.exists())
+        self.assertEqual(self.path.read_bytes(), saved)
+
+    def test_undo_declined_expired_or_stale_never_saves(self) -> None:
+        self.prepare()
+        destination = self.path.with_name("undo.json")
+        self.assertIsNone(recovery.prepare_undo(
+            self.path, destination, "desktop", lambda _: False, reader=lambda: 12,
+        ))
+        with self.assertRaisesRegex(recovery.RecordError, "changed"):
+            recovery.prepare_undo(
+                self.path, destination, "desktop", lambda _: True,
+                reader=Mock(side_effect=[12, 15]),
+            )
+        with patch.object(recovery.time, "monotonic_ns", side_effect=[0, 120_000_000_000]):
+            with self.assertRaisesRegex(recovery.RecordError, "expired"):
+                recovery.prepare_undo(
+                    self.path, destination, "desktop", lambda _: True, reader=lambda: 12,
+                )
+        self.assertFalse(destination.exists())
+
+    def test_undo_cli_requires_consent(self) -> None:
+        args = ["manual_recovery", "prepare-undo", "new.json", "desktop", "old.json"]
+        for allowed in (False, True):
+            with patch.object(sys, "argv", args), patch.object(sys, "platform", "win32"), \
+                 patch.object(recovery, "_interactive_read_consent", return_value=allowed), \
+                 patch.object(recovery, "prepare_undo", return_value=None) as undo, \
+                 patch("builtins.print"):
+                self.assertEqual(recovery.main(), 0)
+                if allowed:
+                    undo.assert_called_once_with(Path("old.json"), Path("new.json"),
+                                                 "desktop", recovery._terminal_review)
+                else:
+                    undo.assert_not_called()
 
 
 if __name__ == "__main__":

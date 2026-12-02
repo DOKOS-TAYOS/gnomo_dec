@@ -118,7 +118,7 @@ def read_record(path: Path) -> Intent:
 
 def prepare(
     path: Path, target_alias: str, desired: int, review: Callable[[Intent], bool],
-    *, reader: Callable[[], int] = read_speed,
+    *, reader: Callable[[], int] = read_speed, expected_before: int | None = None,
 ) -> Intent | None:
     """Trusted host only: read, review, reread and save a new recovery reference.
 
@@ -128,9 +128,13 @@ def prepare(
     """
     _validate_alias(target_alias)
     desired = validate_speed(desired)
+    if expected_before is not None:
+        expected_before = validate_speed(expected_before)
     if path.exists() or path.is_symlink():
         raise RecordError("Record already exists; inspect it first")
     before = validate_speed(reader())
+    if expected_before is not None and before != expected_before:
+        raise RecordError("Current value does not match the reviewed recovery reference")
     if before == desired:
         raise RecordError("No change needed")
     intent = Intent(target_alias, before, desired, secrets.token_hex(16))
@@ -153,6 +157,25 @@ def prepare(
     if read_record(path) != intent:
         raise RecordError("Record readback failed")
     return intent
+
+
+def prepare_undo(
+    source: Path, destination: Path, target_alias: str, review: Callable[[Intent], bool],
+    *, reader: Callable[[], int] = read_speed,
+) -> Intent | None:
+    """Prepare a fresh manual reversal only if the previous desired value is observed.
+
+    Preserve the original record. Neither a matching value nor a new record
+    proves causation or grants permission to change a setting.
+    """
+    _validate_alias(target_alias)
+    original = read_record(source)
+    if original.target_alias != target_alias:
+        raise RecordError("Target alias does not match the record")
+    return prepare(
+        destination, target_alias, original.before, review,
+        reader=reader, expected_before=original.desired,
+    )
 
 
 def inspect(
@@ -178,19 +201,38 @@ def inspect(
     }
 
 
-def _interactive_read_consent(target_alias: str) -> bool:
-    if not sys.stdin.isatty() or not sys.stdout.isatty():
+def _require_terminal() -> None:
+    if not sys.stdin.isatty() or not sys.stdout.isatty() or not sys.stderr.isatty():
         raise RecordError("Interactive operator terminal required")
+
+
+def _paste_proposal() -> int:
+    _require_terminal()
+    print("Paste the one-line proposal JSON (not a shell command):", flush=True)
+    raw = sys.stdin.readline(MAX_PROPOSAL_BYTES + 1)
+    if not raw.endswith("\n"):
+        raise RecordError("Incomplete or oversized proposal")
+    try:
+        return parse_proposal(raw.encode("utf-8"))
+    except UnicodeError:
+        raise RecordError("Invalid proposal encoding") from None
+
+
+def _interactive_read_consent(target_alias: str) -> bool:
+    _require_terminal()
     _validate_alias(target_alias)
     print(f"Target alias: {target_alias}")
     print("Confirm this is the intended Windows device, account and interactive session,")
     print("you have authority, and consent to local pointer-speed reads.")
+    print("Use only a trusted local terminal and private directory inaccessible to the proposer.")
     return input("Type READ to continue: ") == "READ"
 
 
 def _terminal_review(intent: Intent) -> bool:
     print(f"Pointer speed: {intent.before} -> {intent.desired}")
     print(f"Original value for manual recovery: {intent.before}")
+    print("A change may affect comfort and accessibility; use the supported Windows Settings UI.")
+    print("Verify the new value and user-visible behavior; stop on unexpected changes.")
     print(f"Record digest: {intent.digest}")
     print("Save this private recovery reference only; no setting is changed.")
     return input("Type RECORD to save within 120 seconds: ") == "RECORD"
@@ -207,6 +249,13 @@ def main() -> int:
     imported.add_argument("record", type=Path)
     imported.add_argument("target_alias")
     imported.add_argument("proposal", type=Path)
+    pasted = commands.add_parser("prepare-pasted")
+    pasted.add_argument("record", type=Path)
+    pasted.add_argument("target_alias")
+    undo = commands.add_parser("prepare-undo")
+    undo.add_argument("record", type=Path, help="New recovery reference")
+    undo.add_argument("target_alias")
+    undo.add_argument("source", type=Path, help="Original recovery reference")
     observe = commands.add_parser("inspect")
     observe.add_argument("record", type=Path)
     observe.add_argument("target_alias")
@@ -218,22 +267,29 @@ def main() -> int:
         if args.command == "prepare":
             desired = validate_speed(args.desired)
         elif args.command == "prepare-proposal":
-            if not sys.stdin.isatty() or not sys.stdout.isatty():
-                raise RecordError("Interactive operator terminal required")
+            _require_terminal()
             desired = read_proposal(args.proposal)
+        elif args.command == "prepare-pasted":
+            desired = _paste_proposal()
+        if desired is not None:
+            print(f"Proposed pointer speed: {desired}. No setting will be changed.")
         if not _interactive_read_consent(args.target_alias):
             print("Declined. No record or setting changed.")
             return 0
-        if desired is not None:
-            intent = prepare(args.record, args.target_alias, desired, _terminal_review)
+        if args.command == "inspect":
+            print(json.dumps(inspect(args.record, args.target_alias), indent=2))
+        else:
+            if args.command == "prepare-undo":
+                intent = prepare_undo(args.source, args.record, args.target_alias, _terminal_review)
+            else:
+                assert desired is not None
+                intent = prepare(args.record, args.target_alias, desired, _terminal_review)
             if intent is None:
                 print("Declined. No record or setting changed.")
                 return 0
             print("Recovery reference saved and read back. No setting changed.")
             print("Recheck the original value immediately before any manual change.")
-        else:
-            print(json.dumps(inspect(args.record, args.target_alias), indent=2))
-    except (RecordError, SettingError, OSError, EOFError):
+    except (RecordError, SettingError, OSError, EOFError, KeyboardInterrupt):
         print("Operation rejected or interrupted; inspect the local record before retrying.", file=sys.stderr)
         return 2
     return 0
