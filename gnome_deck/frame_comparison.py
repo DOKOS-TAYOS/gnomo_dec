@@ -9,7 +9,7 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
-from .pareto import frontier as _frontier, spread as _spread
+from .pareto import compare_baseline, frontier as _frontier, spread as _spread
 
 MAX_BYTES = 8 * 1024 * 1024
 MIN_FRAMES = 120
@@ -122,6 +122,10 @@ def compare(data: Any) -> dict[str, Any]:
     limits = data["constraints"]
     rows = []
     eligible: dict[int, tuple[Fraction, ...]] = {}
+    objective_samples: dict[int, dict[str, list[Fraction]] | None] = {}
+    directions = {"fps": 1, "p95_frame_time_ms": -1}
+    if data["quality_objective"]:
+        directions["quality"] = 1
     for candidate in data["candidates"]:
         trials = [_trial(run) for run in candidate["runs"] if run is not None]
         fps = [trial[0] for trial in trials]
@@ -142,7 +146,12 @@ def compare(data: Any) -> dict[str, Any]:
             reasons.append("max_p95_not_met")
         if limits["min_quality"] is not None and quality is not None and quality < limits["min_quality"]:
             reasons.append("min_quality_not_met")
+        objective_samples[candidate["id"]] = None
         if not reasons:
+            values = {"fps": fps, "p95_frame_time_ms": [value / 1000 for value in p95]}
+            if data["quality_objective"]:
+                values["quality"] = [Fraction(quality)]
+            objective_samples[candidate["id"]] = values
             vector = (statistics.median(fps), -statistics.median(p95))
             if data["quality_objective"]:
                 vector += (Fraction(quality),)
@@ -168,6 +177,7 @@ def compare(data: Any) -> dict[str, Any]:
         "requested_trials": data["repeats"],
         "status": "observed_frontier" if frontier else "no_eligible_candidates",
         "frontier_ids": frontier,
+        "baseline_comparison": compare_baseline(data["baseline_id"], objective_samples, directions),
         "candidates": rows,
         "authorization": "none",
     }
