@@ -108,6 +108,23 @@ In a disposable Windows environment, prove that the proposing side cannot write 
 
 The pointer-speed pilot uses a documented, bounded numeric value with a reversible user-facing control. It does not imply that startup entries, services, drivers, power settings or application configuration share the same semantics. See the [Windows helper guide](../tools/windows/README.md) for read/plan/verify and the indexed Windows setup guide for manual changes. Startup/background configuration remains a priority for later adapters, with separate action-specific compatibility and recovery review.
 
+## Development-only native pointer executor
+
+The private module `gnome_deck._pointer_execution` stages the fixed Windows pointer-speed setter and a common lifecycle using the existing three-field proposal parser and recovery reference. The native API uses `SystemParametersInfoW` with `SPI_SETMOUSESPEED`, a pointer-sized integer value (not a pointer to an integer), and the user-profile update and change-notification flags. [S-MOUSE-SPI] Native writes are disabled in source; there is no CLI, route, installation step or assistant tool for this pilot. Do not enable it outside a separately reviewed disposable-device acceptance build.
+
+The trusted host must independently verify the target device/account/session, reviewed executor revision, managed policy, read consent, and control of the private stable recovery directory and approval callbacks. It supplies a binding that ceases to match on revocation or context change. A string, callback, or source-level gate is not proof of isolation. The proposer supplies only the existing typed proposal, never the mode, binding, policy, callback or path.
+
+| Mode | Authorization |
+|---|---|
+| Supervised | Independently review the exact intent (before/desired, nonce and target alias) together with the trusted binding and approve that attempt; expires within 120 seconds. |
+| Bounded autonomy | Independently approve the scope, initial observed value and trusted binding once: inclusive allowed speed range within 1–20, 1–8 write attempts, and 1–300 seconds from presentation of the policy. No persisted or renewable approval. |
+
+Both modes check the context, require the expected previous observation, save and read back an exclusive private recovery reference, recheck state and expiry immediately before the fixed native write, and verify the observed value afterward. Each subsequent change must match the preceding verified observation. A decline, drift, expiry, failure, mismatch or stop ends the session; a malformed proposal is rejected before collection. No automatic replay, rollback, forced retry or unrelated change. A native return and matching readback do not prove persistence, causation or application-visible benefit.
+
+The directory must initially be empty. Preserve all references; after interruption or termination, the independent operator must resolve and archive prior records before any new session, never select another directory to evade recovery. The references contain intent, not an authenticated transaction outcome. A crash or write failure can leave ambiguous external state. Undo requires a fresh reviewed action or manual restoration. External processes can race the read/write sequence, and stop cannot interrupt an in-flight native call; the host must enforce isolation, exclusivity, an independent execution bound and recovery. No cross-process lock, OS-wide transaction or security boundary is implemented here.
+
+Regression tests mock both the native write and the independent host callbacks, and exercise the real proposal and recovery-file code with temporary synthetic data. They do not execute device writes. The release gate above remains unchanged; actual host integration, physical tests, crash/failure acceptance, and the decision to enable the setter remain pending.
+
 ## Phase 6B: persistent recovery reference for a real manual change
 
 The optional `gnome_deck.manual_recovery` module connects the native pointer-speed getter to a persistent, operator-reviewed recovery reference. The operator makes and, if necessary, reverses the actual change through Windows Settings. This is not a writer, an OS transaction journal or independent approval enforcement. The automated writer release gate above remains unchanged.
