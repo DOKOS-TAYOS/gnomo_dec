@@ -11,7 +11,7 @@ Date: 2026-12-01. The initial snapshot was prepared independently, then the owne
 
 ## Not verified
 
-- Windows PowerShell inventory execution, real device measurements, provider-specific assistant routing, prompt-injection resistance of a live model, and automated change enforcement. The inventory helper is experimental. No mutation runtime exists.
+- Windows PowerShell inventory execution, real device measurements, provider-specific assistant routing, prompt-injection resistance of a live model, and automated change enforcement. The inventory helper is experimental. No supported mutation runtime is enabled.
 - Public accessibility, branch rules and CI; the copyright attribution remains provisional. Do not overwrite existing work or bypass protections.
 - Current vulnerability status of any catalog product. No third-party product has been installed or individually cleared for installation. CISA KEV direct access returned 403; use an authorized source at point of use.
 
@@ -135,3 +135,7 @@ Added the optional macOS monitor, a shared descriptive summary helper (existing 
 The read bridge now supports seven fixed operations across Windows, Linux/SteamOS and macOS. Manual pointer-speed proposals and reversals, review-bound app candidate selection and baseline-relative comparison reuse the existing modules without adding a device writer or live provider connector. PR #23 CI run 46840713017 and PR #24 CI run 46841172307 passed all four hosted platform jobs before integration. See the [user workflow](USER_GUIDE.md#evaluate-one-change-from-start-to-finish) for the combined manual process.
 
 The integrated workflow regression tests use a synthetic pointer-speed observation and operator-supplied state transitions, plus actual offline CLI invocations for profile resolution, app review selection and workload comparison. They exercise component interfaces, not an actual AI client, OS setting write or real benchmark. Check exact-head CI before claiming these tests passed. Physical-device, real-client and independent execution-boundary acceptance remain outstanding; the existing writer release gate is unchanged.
+
+## Phase 7: disabled native pointer execution pilot
+
+PR #30 introduces a private Windows pointer-speed setter, common supervised/autonomous policy, operator-controlled approval, console/token checks, a bounded connected proposal stream and persistent intent/readback evidence. Thirty targeted unit tests exercise the fixed native ABI with mocks, strict proposal transport, local approval, expiry, context drift, attempt limits, interrupted persistence and conservative recovery inspection. The tests never call a real setter. The exact code revision `62e10438fe5053093dddfe2fabff92f35d5d2045` passed [Validate run 46961669205](https://github.com/DOKOS-TAYOS/gnomo_dec/actions/runs/46961669205) on Windows, Linux, macOS Intel and macOS ARM64. Recheck the final integration revision's CI. This validates software regressions and existing read-only native checks, not native writes, Windows ARM64/x86 acceptance, a live client connector, effective isolation or durable power-loss recovery. Native writes remain disabled and no mutation command or route is released. Follow the [actual mutation release gate](SUPERVISED.md#release-gate-for-actual-mutations) before any enablement.
