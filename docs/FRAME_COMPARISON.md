@@ -45,7 +45,15 @@ The additive `baseline_comparison` output compares each eligible candidate again
 
 ## Usage
 
-From the repository root, with Python 3.10+ already available, analyze an explicitly selected local normalized file:
+From the repository root, with Python 3.10+ already available, print a starting template for the explicitly selected interval stream:
+
+```text
+python -m gnome_deck.frame_comparison --template presented
+```
+
+Choose `displayed` instead only when the verified capture stream represents display changes. Add `--quality-objective` if the user explicitly wants to include a quality rating. The template is printed to stdout; it does not save a file, collect data or establish measurement comparability. It starts with two candidate IDs, baseline 1, three missing repeat slots per candidate, unknown screening, null quality and no hard constraints. These are structural starting choices, not a recommended experiment or evidence. Review and edit the candidate count, baseline, repeats and applicable constraints (including any confirmed profile limits) before measuring; keep the private ID-to-setting mapping separately. Save a reviewed copy only to a user-selected private location. The same template can be prepared manually in a chat-only session.
+
+Analyze an explicitly selected local normalized file:
 
 ```text
 python -m gnome_deck.frame_comparison PRIVATE_EXPERIMENT.json

@@ -191,10 +191,33 @@ def compare_workloads(data: Any) -> dict[str, Any]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("experiment", type=Path, help="Explicit local workload experiment JSON")
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("experiment", nargs="?", type=Path, help="Explicit local workload experiment JSON")
+    source.add_argument("--template", type=int, metavar="WORK_UNITS", help="Print an empty fixed-workload experiment")
+    parser.add_argument("--objective", action="append", choices=tuple(METRICS), help="Template objective; repeat for multiple metrics")
     args = parser.parse_args()
+    if args.template is not None and not args.objective:
+        parser.error("--template requires at least one --objective")
+    if args.template is None and args.objective:
+        parser.error("--objective requires --template")
     try:
-        result = compare_workloads(read_experiment(args.experiment))
+        if args.template is not None:
+            result = {
+                "schema_version": 1,
+                "comparable": False,
+                "work_units": args.template,
+                "repeats": 3,
+                "baseline_id": 1,
+                "objectives": args.objective,
+                "constraints": {},
+                "candidates": [
+                    {"id": candidate_id, "screening": "unknown", "runs": [None] * 3}
+                    for candidate_id in (1, 2)
+                ],
+            }
+            _validate(result)
+        else:
+            result = compare_workloads(read_experiment(args.experiment))
     except (ComparisonError, OSError):
         print("Experiment unavailable or rejected; inspect the local input.", file=sys.stderr)
         return 2

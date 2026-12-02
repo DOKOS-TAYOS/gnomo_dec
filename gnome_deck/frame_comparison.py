@@ -185,10 +185,31 @@ def compare(data: Any) -> dict[str, Any]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("experiment", type=Path, help="Explicit local normalized experiment JSON")
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("experiment", nargs="?", type=Path, help="Explicit local normalized experiment JSON")
+    source.add_argument("--template", choices=STREAMS, help="Print an empty experiment for the selected stream")
+    parser.add_argument("--quality-objective", action="store_true", help="Include quality in a new template")
     args = parser.parse_args()
+    if args.template is None and args.quality_objective:
+        parser.error("--quality-objective requires --template")
     try:
-        result = compare(read_experiment(args.experiment))
+        if args.template is not None:
+            result = {
+                "schema_version": 1,
+                "stream": args.template,
+                "comparable": False,
+                "repeats": 3,
+                "baseline_id": 1,
+                "quality_objective": args.quality_objective,
+                "constraints": {"min_fps": None, "max_p95_us": None, "min_quality": None},
+                "candidates": [
+                    {"id": candidate_id, "screening": "unknown", "quality": None, "runs": [None] * 3}
+                    for candidate_id in (1, 2)
+                ],
+            }
+            _validate(result)
+        else:
+            result = compare(read_experiment(args.experiment))
     except (ComparisonError, OSError):
         print("Experiment unavailable or rejected; inspect the local input.", file=sys.stderr)
         return 2
