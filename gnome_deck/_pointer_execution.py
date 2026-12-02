@@ -18,11 +18,12 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from ctypes import wintypes
 from pathlib import Path
+from typing import Any
 
 from .manual_recovery import (
     MAX_PROPOSAL_BYTES, Intent, RecordError, REVIEW_SECONDS,
     _interactive_read_consent, _require_terminal, _validate_alias,
-    parse_proposal, prepare, read_record,
+    inspect, parse_proposal, prepare, read_record,
 )
 from .windows_settings import LOAD_LIBRARY_SEARCH_SYSTEM32, SettingError, read_speed, validate_speed
 
@@ -77,12 +78,7 @@ def _record_observation(path: Path, intent: Intent, observed: int) -> None:
     if observed != intent.desired:
         raise RecordError("Observed value differs from intent")
     receipt = path.with_suffix(".observed.json")
-    raw = json.dumps({
-        "schema_version": 1,
-        "intent_digest": intent.digest,
-        "status": "desired_observed",
-        "observed": observed,
-    }, sort_keys=True).encode("ascii") + b"\n"
+    raw = _observation_bytes(intent.digest, observed)
     with receipt.open("xb") as stream:
         stream.write(raw)
         stream.flush()
@@ -90,6 +86,38 @@ def _record_observation(path: Path, intent: Intent, observed: int) -> None:
     with receipt.open("rb") as stream:
         if stream.read(len(raw) + 1) != raw:
             raise RecordError("Observation receipt readback failed")
+
+
+def _observation_bytes(digest: str, desired: int) -> bytes:
+    return json.dumps({
+        "schema_version": 1,
+        "intent_digest": digest,
+        "status": "desired_observed",
+        "observed": desired,
+    }, sort_keys=True).encode("ascii") + b"\n"
+
+
+def _inspect_pilot_record(path: Path, target_alias: str) -> dict[str, Any]:
+    """Trusted operator inspection after fresh target verification and read consent.
+
+    A matching receipt records a past observation only, not current state,
+    permission, authenticated history, or permission to archive/replay it.
+    """
+    result = inspect(path, target_alias, reader=read_speed)
+    receipt = path.with_suffix(".observed.json")
+    expected = _observation_bytes(result["record_digest"], result["desired"])
+    state = "invalid_or_unavailable"
+    try:
+        if not receipt.is_symlink():
+            if not receipt.exists():
+                state = "missing"
+            elif receipt.is_file():
+                with receipt.open("rb") as stream:
+                    if stream.read(len(expected) + 1) == expected:
+                        state = "matches_intent"
+    except OSError:
+        pass
+    return {**result, "observation_receipt": state}
 
 
 class PointerSession:
@@ -307,8 +335,8 @@ def _receive_exact(channel: socket.socket, size: int, deadline: int,
 def _serve_channel(session: PointerSession, channel: socket.socket) -> None:
     """Handle a bounded request at a time; missing receipt means unknown outcome.
 
-    The caller owns the connected stream and must close it. No listener or
-    credentials are created. Approval input remains on the trusted terminal.
+    The caller owns the connected stream and must close it on every exit.
+    No listener or credentials are created. Approval input remains local.
     """
     try:
         while True:
@@ -328,9 +356,12 @@ def _serve_channel(session: PointerSession, channel: socket.socket) -> None:
             intent = session.apply(raw)
             channel.settimeout(CHANNEL_TIMEOUT_SECONDS)
             # O = desired value observed and receipt saved; D = declined.
-            # Any exception closes the session without claiming no change.
+            # Any exception ends authorization without claiming no change.
             channel.sendall(b"O" if intent is not None else b"D")
-            if intent is None:
+            if intent is None or (
+                session._scope is not None
+                and session._attempts >= session._scope.max_attempts
+            ):
                 return
     finally:
         session.stop()
