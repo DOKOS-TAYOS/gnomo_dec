@@ -1,10 +1,18 @@
 # Operator-mediated assistant read bridge
 
-This first interoperability pilot works with any assistant that can provide a small JSON request. It requires an already available Python 3.10+ and an independently trusted local checkout on Windows. It is not an MCP server, automatic tool connector, permission broker or independently enforced isolation boundary. No provider account or SDK is needed.
+This interoperability pilot works with any assistant that can provide a small JSON request. It requires an already available Python 3.10+ and an independently trusted local checkout on Windows. It is not an MCP server, automatic tool connector, permission broker or independently enforced isolation boundary. No provider account or SDK is needed.
 
 ## Protocol version 1
 
-The assistant proposes exactly this request for a relevant pointer-speed setup task:
+The assistant proposes one of these exact requests for the relevant setup or diagnosis task:
+
+| Operation | Canonical route | Scope | Subprocess timeout |
+|---|---|---|---|
+| `windows.mouse.pointer_speed` | `#SETUP` | Pointer speed, once | 5 s |
+| `windows.inventory` | `#DIAG` | Numeric hardware counts and capacities | 60 s |
+| `windows.monitor.baseline` | `#DIAG` | 3 samples, 1 s delay, CPU/memory/disk, no GPU | 60 s |
+
+Example pointer-speed request:
 
 ```json
 {"schema_version":1,"route":"#SETUP","operation":"windows.mouse.pointer_speed"}
@@ -14,9 +22,11 @@ The operator may inspect the request contract without reading a device:
 
 ```text
 python -m gnome_deck.assistant_bridge describe
+python -m gnome_deck.assistant_bridge describe windows.inventory
+python -m gnome_deck.assistant_bridge describe windows.monitor.baseline
 ```
 
-The bridge resolves the fixed request against the local canonical route and rejects a missing or insufficient effect. Discovery never grants authority. A request cannot choose arbitrary commands, paths, targets, arguments or approval. No other operations or schema versions are supported.
+Each operation uses the same three-field schema; the route must match the table. The bridge resolves the fixed request against the local canonical route and rejects a missing or insufficient effect. Discovery never grants authority. A request cannot choose arbitrary commands, paths, targets, arguments or approval. No other operations or schema versions are supported.
 
 ## Local collection and review
 
@@ -27,7 +37,9 @@ Use a normal, independently controlled local terminal on the intended Windows ma
 3. Review the fixed read scope. Type exactly `READ` only if you consent; otherwise stop. This confirmation is local, task-specific and is not reusable permission.
 4. Review the minimal result locally. Copy only the intended JSON into the assistant conversation if you separately agree to share it.
 
-Example synthetic response:
+For monitoring, agree on the workload first. The preset is intentionally fixed; for other sample counts, intervals or optional GPU collection, use the existing manual collector workflow.
+
+Example synthetic pointer-speed response:
 
 ```json
 {
@@ -42,10 +54,12 @@ Example synthetic response:
 
 The value is an integer from 1 through 20, from the calling Windows session, not a percent or a hardware measurement. It does not attest identity, machine, freshness or permission. The assistant must treat even a valid result as untrusted evidence. No setting is changed, and manual change guidance remains under the existing setup route.
 
-The CLI requires interactive stdin/stdout/stderr, rejects unsupported requests and canonical routes, executes only the existing native read adapter through a fixed Python subprocess without a shell, and uses a five-second subprocess timeout. The trusted adapter emits one short result; oversized, malformed or unexpected responses and failures are rejected without forwarding raw output or errors. There is no storage, automatic transfer, general command execution or automatic retry. Exit 2 means the bridge stopped, not that a measurement was zero. Interrupt at any time using the normal terminal interrupt.
+Diagnostic responses instead have `scope: calling_environment`, `state: summarized` and a `summary` object matching the existing `gnome_deck.inventory` or `gnome_deck.monitor` summary schema. Section/metric states still distinguish unavailable, partial and unrequested data; summarized does not mean every metric was observed. Inventory discards input text, and monitoring does not disclose process or GPU identifiers. See [Windows diagnostics](../tools/windows/README.md) for interpretation.
+
+The CLI requires interactive stdin/stdout/stderr, validates the canonical route, and executes only existing native collectors through fixed subprocess invocations. The diagnostics use Windows PowerShell with a fixed command, no profile, no interactive input and no execution-policy bypass. The Python bridge captures output locally in memory and rejects oversized, malformed or unexpected responses before producing a summary. It never forwards raw output or errors. The size check is on completed capture, not an operating-system memory limit. There is no storage, automatic transfer, general command execution or automatic retry. Exit 2 means the bridge stopped, not that a measurement was zero. Interrupt at any time using the normal terminal interrupt.
 
 ## Limits and acceptance
 
 TTY checks and typed confirmation are usability guardrails, not security isolation. A client with a pseudo-terminal, unrestricted shell, access to the trusted checkout or the ability to observe output can bypass the workflow; do not delegate collection to such a client. The subprocess timeout is not a hard OS-wide execution guarantee. The bridge cannot verify target ownership, terminal privacy, or the user's physical presence. No device write, autonomous mode, Linux/macOS read or network transport is enabled.
 
-Unit tests exercise request rejection, canonical route checks, consent, fixed subprocess invocation, failure handling and the native Windows adapter on controlled Windows runners. Before claiming real client interoperability, perform a user-run round trip on the intended device: obtain the exact request from the assistant, independently collect and review it, explicitly transfer the result, and confirm correct interpretation and no change to the setting. Repeat with rejected consent, an unsupported request and an unavailable collector. Record only non-sensitive acceptance outcomes; never add private diagnostics to the repository.
+Unit tests exercise request rejection, canonical route checks, consent, fixed subprocess invocation, failure handling and the native Windows adapter and diagnostics on controlled Windows runners. Before claiming real client interoperability, perform a user-run round trip on the intended device: obtain the exact request from the assistant, independently collect and review it, explicitly transfer the result, and confirm correct interpretation and no change to the setting. Repeat with rejected consent, an unsupported request and an unavailable collector. Record only non-sensitive acceptance outcomes; never add private diagnostics to the repository.
