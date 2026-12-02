@@ -29,6 +29,8 @@ The trusted operator reviews the data and independently saves it as a new plain-
 python -m gnome_deck.manual_recovery prepare-proposal PRIVATE_DIR/pointer.json desktop PRIVATE_DIR/proposal.json
 ```
 
+For a chat-only proposer, the operator can instead use the same schema without an intermediate proposal file: see the pasted proposal workflow in [the supervised guide](SUPERVISED.md#phase-6d-operator-reviewed-chat-proposals-and-manual-reversal). This does not enable automatic transfer across the Sandbox boundary; use the laboratory's manual transcription policy there.
+
 This reuses the existing explicit READ consent, native original-value read, exact local review, expiration, reread and RECORD confirmation. The operator selects both paths and the target alias. The record is not an approval to change Windows. Actual change/undo remains manual. The assistant must have no access to the trusted terminal, file, interpreter or recovery record. An ordinary local agent with the same account privileges cannot be considered isolated on the basis of this interface alone.
 
 ## Reproducible boundary checks (not executed in hosted CI)
