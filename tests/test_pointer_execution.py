@@ -318,6 +318,40 @@ class PointerSessionTests(unittest.TestCase):
         with self.assertRaises(RecordError):
             session.apply(proposal(12))
 
+    def test_recovery_inspection_separates_past_receipt_from_current_value(self) -> None:
+        session = self.supervised()
+        session.apply(proposal(12))
+        path = self.directory / "01.json"
+        receipt = self.directory / "01.observed.json"
+        saved = receipt.read_bytes()
+        self.speed = 11
+        result = pilot._inspect_pilot_record(path, "desktop")
+        self.assertEqual(result["status"], "different_observed")
+        self.assertEqual(result["observation_receipt"], "matches_intent")
+        self.assertEqual(result["authorization"], "none")
+        self.assertFalse(result["automatic_recovery"])
+        receipt.write_bytes(saved + b"x")
+        self.assertEqual(pilot._inspect_pilot_record(path, "desktop")["observation_receipt"],
+                         "invalid_or_unavailable")
+        receipt.unlink()
+        self.assertEqual(pilot._inspect_pilot_record(path, "desktop")["observation_receipt"],
+                         "missing")
+        self.write.assert_called_once_with(12)
+
+    def test_channel_decline_returns_no_change_approval(self) -> None:
+        self.review.return_value = False
+        session = self.supervised()
+        server, client = socket.socketpair()
+        with server, client:
+            client.sendall(frame(proposal(12)))
+            pilot._serve_channel(session, server)
+            client.settimeout(1)
+            self.assertEqual(client.recv(1), b"D")
+        self.write.assert_not_called()
+        self.assertEqual(list(self.directory.iterdir()), [])
+        with self.assertRaises(RecordError):
+            session.apply(proposal(12))
+
     def test_release_gate_blocks_session_before_any_read(self) -> None:
         with patch.object(pilot, "_NATIVE_WRITES_ENABLED", False):
             with self.assertRaises(RecordError):
