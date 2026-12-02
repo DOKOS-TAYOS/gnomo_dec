@@ -47,6 +47,32 @@ class FrameComparisonTests(unittest.TestCase):
         self.assertTrue(all(row["eligible"] for row in result["candidates"]))
         self.assertEqual(result["authorization"], "none")
 
+    def test_baseline_comparison_distinguishes_tradeoff_and_regression(self) -> None:
+        result = compare(fixture())["baseline_comparison"]
+        self.assertTrue(result["baseline_eligible"])
+        row = result["comparisons"][0]
+        self.assertEqual(row["relation"], "tradeoff")
+        self.assertEqual(row["objectives"]["fps"], {
+            "median_delta": 50.0, "median_relation": "better", "range_relation": "better",
+        })
+        self.assertEqual(row["objectives"]["p95_frame_time_ms"]["median_delta"], -10.0)
+        self.assertEqual(row["objectives"]["quality"]["median_relation"], "worse")
+        self.assertEqual(row["objectives"]["quality"]["range_relation"], "worse")
+
+    def test_baseline_unavailable_and_exact_before_rounding(self) -> None:
+        data = fixture(False)
+        data["constraints"]["min_fps"] = None
+        data["candidates"][1]["runs"] = [[20_000] * 119 + [20_001] for _ in range(3)]
+        row = compare(data)["baseline_comparison"]["comparisons"][0]
+        self.assertEqual(row["relation"], "worse_medians")
+        self.assertEqual(row["objectives"]["fps"]["median_delta"], -0.0)
+        self.assertEqual(row["objectives"]["fps"]["median_relation"], "worse")
+        data["candidates"][0]["runs"][0] = None
+        result = compare(data)["baseline_comparison"]
+        self.assertFalse(result["baseline_eligible"])
+        self.assertTrue(all(row["relation"] == "baseline_ineligible" and not row["objectives"]
+                            for row in result["comparisons"]))
+
     def test_performance_only(self) -> None:
         self.assertEqual(compare(fixture(False))["frontier_ids"], [2])
 

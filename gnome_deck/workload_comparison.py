@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from .frame_comparison import ComparisonError, read_experiment
-from .pareto import frontier, spread
+from .pareto import compare_baseline, frontier, spread
 
 MAX_VALUE = 10**15
 METRICS = {
@@ -111,6 +111,7 @@ def compare_workloads(data: Any) -> dict[str, Any]:
     limits = data["constraints"]
     requested = [metric for metric in METRICS if metric in objectives or metric in limits]
     eligible: dict[int, tuple[Fraction, ...]] = {}
+    objective_samples: dict[int, dict[str, list[Fraction]] | None] = {}
     rows = []
     for candidate in data["candidates"]:
         reasons: list[str] = []
@@ -132,11 +133,14 @@ def compare_workloads(data: Any) -> dict[str, Any]:
             reasons.append("incomplete_or_unverified_work")
         metrics: dict[str, Any] = {}
         medians: dict[str, Fraction] = {}
+        samples: dict[str, list[Fraction]] = {}
         for metric in requested:
             values = [
                 value for run in valid
                 if (value := _measurement(run, metric, data["work_units"])) is not None
             ]
+            if metric in objectives:
+                samples[metric] = values
             if len(values) != len(valid):
                 reasons.append("missing_" + metric)
             if metric in limits and any(
@@ -150,7 +154,9 @@ def compare_workloads(data: Any) -> dict[str, Any]:
             }
             if values:
                 medians[metric] = statistics.median(values)
+        objective_samples[candidate["id"]] = None
         if not reasons:
+            objective_samples[candidate["id"]] = samples
             eligible[candidate["id"]] = tuple(
                 METRICS[metric] * medians[metric] for metric in objectives
             )
@@ -175,6 +181,9 @@ def compare_workloads(data: Any) -> dict[str, Any]:
         "constraints": limits.copy(),
         "status": "observed_frontier" if ids else "no_eligible_candidates",
         "frontier_ids": ids,
+        "baseline_comparison": compare_baseline(
+            data["baseline_id"], objective_samples, {metric: METRICS[metric] for metric in objectives},
+        ),
         "candidates": rows,
         "authorization": "none",
     }

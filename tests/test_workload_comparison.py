@@ -37,6 +37,37 @@ class WorkloadTests(unittest.TestCase):
         self.assertEqual(result["frontier_ids"], [1, 2])
         self.assertEqual(result["authorization"], "none")
 
+    def test_baseline_comparison_ranges_and_eligibility(self) -> None:
+        data = fixture()
+        data["candidates"][0]["runs"] = [trial(t) for t in (1_000_000, 2_000_000, 3_000_000)]
+        result = compare_workloads(data)["baseline_comparison"]
+        self.assertTrue(result["baseline_eligible"])
+        row, regression = result["comparisons"]
+        self.assertEqual(row["relation"], "tradeoff")
+        self.assertEqual(row["objectives"]["elapsed_us"], {
+            "median_delta": -1_000_000.0, "median_relation": "better", "range_relation": "overlap",
+        })
+        self.assertEqual(row["objectives"]["energy_mj"]["range_relation"], "worse")
+        self.assertEqual(regression["relation"], "worse_medians")
+        data["candidates"][1]["runs"][0]["correctness"] = "failed"
+        row = compare_workloads(data)["baseline_comparison"]["comparisons"][0]
+        self.assertEqual(row["relation"], "candidate_ineligible")
+        self.assertEqual(row["objectives"], {})
+        data["comparable"] = False
+        result = compare_workloads(data)["baseline_comparison"]
+        self.assertFalse(result["baseline_eligible"])
+        self.assertTrue(all(row["relation"] == "baseline_ineligible" for row in result["comparisons"]))
+
+    def test_baseline_ties_and_disjoint_better_ranges(self) -> None:
+        data = fixture()
+        data["candidates"][1]["runs"] = copy.deepcopy(data["candidates"][0]["runs"])
+        data["candidates"][2]["runs"] = [trial(1_000_000, 2000) for _ in range(3)]
+        equal, better = compare_workloads(data)["baseline_comparison"]["comparisons"]
+        self.assertEqual(equal["relation"], "equal_medians")
+        self.assertEqual(equal["objectives"]["elapsed_us"]["range_relation"], "identical")
+        self.assertEqual(better["relation"], "better_medians")
+        self.assertEqual(better["objectives"]["energy_mj"]["range_relation"], "better")
+
     def test_throughput_exact_and_median(self) -> None:
         data = fixture()
         data["objectives"] = ["units_per_second"]

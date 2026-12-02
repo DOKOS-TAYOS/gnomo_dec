@@ -39,6 +39,10 @@ For eligible candidates, maximize median throughput, minimize median trial p95 a
 
 With C candidates, R trials and N intervals per trial, the sort-based p95 calculation costs O(C R N log N); pairwise dominance costs O(C²) for the fixed two or three objectives. The bounded input is held locally in memory. Power, latency, temperatures, noise and battery are not computed; treat these as independent screening requirements when relevant. Further metrics for other application workloads require their own contracts.
 
+## Baseline comparison
+
+The additive `baseline_comparison` output compares each eligible candidate against the eligible baseline, using the same exact objectives as the frontier. See the [common interpretation](WORKLOAD_COMPARISON.md#interpreting-changes-against-the-baseline). Deltas use FPS, milliseconds for p95 and quality points. Quality is a single rating per configuration, not repeated measurements; its range relation compares those ratings only. No baseline benefit can be inferred when the baseline is excluded.
+
 ## Usage
 
 From the repository root, with Python 3.10+ already available, analyze an explicitly selected local normalized file:

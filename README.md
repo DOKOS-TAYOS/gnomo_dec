@@ -34,7 +34,7 @@ Developer-only [supervised action simulators](docs/SUPERVISED.md) exercise appro
 
 The optional [frame comparison helper](docs/FRAME_COMPARISON.md) analyzes normalized, repeated local graphics trials with hard constraints and an observed Pareto frontier across FPS, frame-time p95 and optional user-rated quality. Existing compatible PresentMon console CSVs can be imported and compared locally without installing PresentMon or preparing interval arrays manually. It does not collect frames, tune applications or change settings.
 
-The optional [workload comparison helper](docs/WORKLOAD_COMPARISON.md) compares repeated, correctly completed application workloads by execution time, productivity, measured energy, peak memory and output quality. It shares the Pareto analysis with the graphics comparator, without launching applications or collecting telemetry.
+The optional [workload comparison helper](docs/WORKLOAD_COMPARISON.md) compares repeated, correctly completed application workloads by execution time, productivity, measured energy, peak memory and output quality. It shares the Pareto analysis and explicit baseline comparison with the graphics comparator, without launching applications or collecting telemetry. Both distinguish directional median changes from overlapping observed ranges; neither establishes causation or automatically keeps or reverses a setting.
 
 The optional [local preference profiles](docs/PROFILES.md) preserve user-reviewed goals and constraints across applications, devices and AI sessions in a private JSON file. They resolve scope conflicts and retain the strictest applicable limits, without granting execution authority or automatically storing data.
 
