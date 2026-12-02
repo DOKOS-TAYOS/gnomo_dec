@@ -6,6 +6,9 @@ an OS permission boundary, an assistant tool, or a supported CLI.
 from __future__ import annotations
 
 import ctypes
+import os
+import re
+import secrets
 import sys
 import threading
 import time
@@ -14,7 +17,11 @@ from dataclasses import dataclass
 from ctypes import wintypes
 from pathlib import Path
 
-from .manual_recovery import Intent, RecordError, REVIEW_SECONDS, _validate_alias, parse_proposal, prepare, read_record
+from .manual_recovery import (
+    MAX_PROPOSAL_BYTES, Intent, RecordError, REVIEW_SECONDS,
+    _interactive_read_consent, _require_terminal, _validate_alias,
+    parse_proposal, prepare, read_record,
+)
 from .windows_settings import LOAD_LIBRARY_SEARCH_SYSTEM32, SettingError, read_speed, validate_speed
 
 # Developer release gate, not security isolation. Never set from user input.
@@ -117,7 +124,10 @@ class PointerSession:
         self._closed = True
 
     def _guard(self) -> None:
-        if self._closed or self._context() != self._binding:
+        if self._closed:
+            raise RecordError("Session stopped or trusted context changed")
+        current = self._context()
+        if self._closed or current != self._binding:
             raise RecordError("Session stopped or trusted context changed")
 
     def _check_expiry(self) -> None:
@@ -152,10 +162,12 @@ class PointerSession:
                 if self._scope is not None:
                     self._check_expiry()
                     return True
-                self._deadline = time.monotonic_ns() + REVIEW_SECONDS * 1_000_000_000
+                self._check_expiry()
                 assert self._review is not None
                 return self._review(intent, self._binding) is True
 
+            if self._scope is None:
+                self._deadline = time.monotonic_ns() + REVIEW_SECONDS * 1_000_000_000
             intent = prepare(path, self._alias, desired, authorize,
                              reader=self._read, expected_before=self._expected)
             if intent is None:
@@ -178,3 +190,134 @@ class PointerSession:
             raise
         finally:
             self._lock.release()
+
+
+# Only the separately launched, ordinary-user console profile is staged here.
+TOKEN_QUERY = 0x0008
+TOKEN_ELEVATION_CLASS = 20
+NO_CONSOLE_SESSION = 0xFFFFFFFF
+
+
+def _console_session() -> int:
+    """Check calling process session and non-elevated token; no identifiers leave the host."""
+    if sys.platform != "win32":
+        raise RecordError("Windows is required")
+    _require_terminal()
+    try:
+        kernel = ctypes.WinDLL("kernel32.dll", use_last_error=True,
+                               winmode=LOAD_LIBRARY_SEARCH_SYSTEM32)
+        security = ctypes.WinDLL("advapi32.dll", use_last_error=True,
+                                 winmode=LOAD_LIBRARY_SEARCH_SYSTEM32)
+        session_id = wintypes.DWORD()
+        session = kernel.ProcessIdToSessionId
+        session.argtypes = [wintypes.DWORD, ctypes.POINTER(wintypes.DWORD)]
+        session.restype = wintypes.BOOL
+        active = kernel.WTSGetActiveConsoleSessionId
+        active.argtypes = []
+        active.restype = wintypes.DWORD
+        if not session(os.getpid(), ctypes.byref(session_id)):
+            raise RecordError("Calling session unavailable")
+        if session_id.value in (0, NO_CONSOLE_SESSION) or active() != session_id.value:
+            raise RecordError("Active local console required")
+        process = kernel.GetCurrentProcess
+        process.argtypes = []
+        process.restype = wintypes.HANDLE
+        open_token = security.OpenProcessToken
+        open_token.argtypes = [wintypes.HANDLE, wintypes.DWORD,
+                               ctypes.POINTER(wintypes.HANDLE)]
+        open_token.restype = wintypes.BOOL
+        info = security.GetTokenInformation
+        info.argtypes = [wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID,
+                         wintypes.DWORD, ctypes.POINTER(wintypes.DWORD)]
+        info.restype = wintypes.BOOL
+        close = kernel.CloseHandle
+        close.argtypes = [wintypes.HANDLE]
+        close.restype = wintypes.BOOL
+        token = wintypes.HANDLE()
+        if not open_token(process(), TOKEN_QUERY, ctypes.byref(token)):
+            raise RecordError("Process token unavailable")
+        try:
+            elevation = wintypes.DWORD()
+            returned = wintypes.DWORD()
+            if (not info(token, TOKEN_ELEVATION_CLASS, ctypes.byref(elevation),
+                         ctypes.sizeof(elevation), ctypes.byref(returned))
+                    or returned.value != ctypes.sizeof(elevation)
+                    or elevation.value != 0):
+                raise RecordError("Non-elevated process token required")
+        finally:
+            if not close(token):
+                raise RecordError("Token release failed")
+        if active() != session_id.value:
+            raise RecordError("Active console changed")
+        return session_id.value
+    except (OSError, AttributeError):
+        raise RecordError("Local console preflight unavailable") from None
+
+
+def _operator_session(
+    directory: Path, target_alias: str, reviewed_revision: str, *,
+    scope: Scope | None = None,
+) -> None:
+    """Private terminal host for future acceptance, not a released command.
+
+    The operator must independently launch the reviewed code in a terminal
+    inaccessible to the proposer, confirm actual target/account and policy,
+    and control the recovery directory. Local checks do not attest isolation,
+    the physical device, source integrity, management policy or user identity.
+    """
+    if not _NATIVE_WRITES_ENABLED:
+        raise RecordError("Native mutation pilot is not released")
+    _require_terminal()
+    _validate_alias(target_alias)
+    if type(reviewed_revision) is not str or re.fullmatch(r"[0-9a-f]{40}", reviewed_revision) is None:
+        raise RecordError("Expected reviewed revision SHA")
+    if scope is not None and type(scope) is not Scope:
+        raise RecordError("Invalid scope")
+    print(f"Reviewed revision (operator assertion): {reviewed_revision}")
+    print("Confirm proposer has NO access to this terminal, code, directory or device controls.")
+    print("Confirm private stable recovery directory, ordinary user and applicable policy.")
+    if input("Type ISOLATED only if independently verified: ") != "ISOLATED":
+        return
+    if not _interactive_read_consent(target_alias):
+        return
+    console = _console_session()
+    binding = reviewed_revision + ":" + secrets.token_hex(16)
+
+    def context() -> str | None:
+        return binding if _console_session() == console else None
+
+    def review(intent: Intent, _: str) -> bool:
+        print(f"Target: {target_alias}; pointer speed: {intent.before} -> {intent.desired}")
+        print(f"Recovery value: {intent.before}; intent digest: {intent.digest}")
+        print("Apply only if accessible and appropriate; expiry 120 seconds.")
+        return input("Type APPLY to approve this exact change: ") == "APPLY"
+
+    def review_scope(policy: Scope, before: int, _: str) -> bool:
+        print(f"Target: {target_alias}; original pointer speed: {before}")
+        print(f"Allowed range: {policy.minimum}–{policy.maximum}; "
+              f"at most {policy.max_attempts} attempts in {policy.ttl_seconds} seconds.")
+        print("Subsequent valid proposals can change the setting without another APPLY.")
+        print("STOP ends the session; preserve recovery records and restore manually if needed.")
+        return input("Type AUTHORIZE to approve this bounded scope: ") == "AUTHORIZE"
+
+    session = PointerSession(directory, target_alias, binding, context,
+                             review=review if scope is None else None, scope=scope,
+                             review_scope=review_scope if scope is not None else None)
+    try:
+        while True:
+            print("Paste one proposal JSON line, or type STOP:", flush=True)
+            line = sys.stdin.readline(MAX_PROPOSAL_BYTES + 1)
+            if not line or line.rstrip("\r\n") == "STOP":
+                return
+            if not line.endswith("\n"):
+                raise RecordError("Incomplete or oversized proposal")
+            try:
+                raw = line.encode("utf-8")
+            except UnicodeError:
+                raise RecordError("Invalid proposal encoding") from None
+            intent = session.apply(raw)
+            if intent is None:
+                return
+            print("Desired value observed; private recovery reference retained.")
+    finally:
+        session.stop()
