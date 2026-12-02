@@ -2,7 +2,7 @@
 
 A Windows-first, provider-independent AI instruction library for configuring, diagnosing, maintaining and optimizing computers and applications. MIT-licensed project code and documentation; no AI service, subscription, GitHub account or installed third-party tool is required for public-reference use.
 
-**Status: initial development snapshot, not an installed or validated autonomous agent.** The canonical repository is [DOKOS-TAYOS/gnomo_dec](https://github.com/DOKOS-TAYOS/gnomo_dec). It is private at the time of integration; public-reference access without a GitHub account is a planned deployment mode, not currently available. This snapshot does not contain an installer, a privilege broker, an automatic optimizer or a supported mutation runtime.
+**Status: initial development snapshot, not an installed or validated autonomous agent.** The canonical repository is [DOKOS-TAYOS/gnomo_dec](https://github.com/DOKOS-TAYOS/gnomo_dec). It is private at the time of integration; public-reference access without a GitHub account is a planned deployment mode, not currently available. This snapshot does not contain an installer, a privilege broker, an automatic optimizer or a supported mutation runtime. The development-only Windows pointer-speed executor is present in source but disabled; see the [execution contract and acceptance gate](docs/SUPERVISED.md#development-only-native-pointer-executor).
 
 ## Start here
 
@@ -42,7 +42,7 @@ The [assistant capability preflight](docs/CAPABILITIES.md) covers ChatGPT, Claud
 
 The optional [assistant read bridge](docs/ASSISTANT_BRIDGE.md) gives any chat assistant a small fixed JSON request protocol for operator-run Windows, Linux/SteamOS and macOS inventory and baseline monitoring, plus Windows pointer speed. The user collects and reviews locally, then chooses whether to share a result. It is not a live client connector or a permission broker.
 
-The optional [proposer isolation laboratory](docs/ISOLATION.md) provides a disconnected native Windows Sandbox profile and a strict external proposal import into the manual recovery workflow. It requires separate host/guest acceptance before any claim of effective isolation. No sandbox installation or actual writer is included.
+The optional [proposer isolation laboratory](docs/ISOLATION.md) provides a disconnected native Windows Sandbox profile and a strict external proposal import into the manual recovery workflow. It requires separate host/guest acceptance before any claim of effective isolation. No sandbox installation or enabled writer is included.
 
 The optional [Linux and SteamOS diagnostic baseline](knowledge/guides/linux_steamos.md) collects minimal CPU and memory information from the calling Linux environment using the standard library. The optional short monitor adds aggregate CPU activity, memory pressure and explicitly selected thermal-zone/battery readings with compact local summaries. The guide supports manual preference transfer to SteamOS and reuse of the offline comparators. Hosted Linux CI is not physical Steam Deck acceptance; supervised Linux reads and automatic writes remain unsupported.
 
