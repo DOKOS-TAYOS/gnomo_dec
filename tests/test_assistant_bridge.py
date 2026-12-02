@@ -215,6 +215,96 @@ class BridgeTests(unittest.TestCase):
             with self.assertRaises(bridge.BridgeError):
                 bridge._diagnostic_summary(bridge.MONITOR)
 
+    def test_portable_requests_and_platform_mismatch(self) -> None:
+        for operation, platform in (
+            (bridge.LINUX_INVENTORY, "linux"),
+            (bridge.LINUX_MONITOR, "linux"),
+            (bridge.MACOS_INVENTORY, "macos"),
+        ):
+            request = bridge.request_template(operation)
+            self.assertEqual(request["route"], "#DIAG")
+            self.assertEqual(bridge.validate_request(json.dumps(request)), operation)
+            self.assertEqual(bridge.describe(operation)["platform"], platform)
+            with self.assertRaises(bridge.BridgeError):
+                bridge.validate_request(json.dumps({**request, "battery": True}))
+            with patch.object(sys, "platform", "win32"), patch.object(
+                subprocess, "run"
+            ) as run, self.assertRaises(bridge.BridgeError):
+                bridge._portable_summary(operation)
+            run.assert_not_called()
+
+    def test_portable_consent_and_wrong_platform(self) -> None:
+        for operation, platform in (
+            (bridge.LINUX_INVENTORY, "linux"),
+            (bridge.LINUX_MONITOR, "linux"),
+            (bridge.MACOS_INVENTORY, "darwin"),
+        ):
+            for actual, reply in ((platform, "READ"), (platform, "NO"), ("win32", "READ")):
+                raw = json.dumps(bridge.request_template(operation)) + "\n" + reply + "\n"
+                with patch.object(sys, "platform", actual), patch.object(
+                    sys, "stdin", Terminal(raw)
+                ), patch.object(sys, "stdout", Terminal()), patch.object(
+                    sys, "stderr", Terminal()
+                ), patch.object(bridge, "_portable_summary", return_value={"schema_version": 1}) as reader:
+                    if actual == platform and reply == "READ":
+                        result = bridge.collect()
+                        self.assertEqual(result["operation"], operation)
+                        self.assertEqual(result["state"], "summarized")
+                        self.assertEqual(result["authorization"], "none")
+                        reader.assert_called_once_with(operation)
+                    else:
+                        with self.assertRaises(bridge.BridgeError):
+                            bridge.collect()
+                        reader.assert_not_called()
+
+    def test_portable_fixed_invocation_and_rejected_results(self) -> None:
+        summary = {
+            "schema_version": 1, "platform": "linux", "scope": "calling_environment",
+            "authorization": "none", "sample_count": 3, "requested_interval_seconds": 1,
+            "thermal_zone": None, "battery_index": None,
+        }
+        with patch.object(sys, "platform", "linux"), patch.object(subprocess, "run") as run:
+            run.return_value = subprocess.CompletedProcess([], 0, json.dumps(summary).encode(), b"")
+            self.assertEqual(bridge._portable_summary(bridge.LINUX_MONITOR), summary)
+            args, kwargs = run.call_args
+            self.assertEqual(args[0][:3], [sys.executable, "-I", "-c"])
+            self.assertEqual(args[0][4:], [
+                str(bridge.ROOT), "gnome_deck.linux_monitor", "--samples", "3", "--interval", "1",
+            ])
+            self.assertEqual(kwargs["timeout"], 15)
+            self.assertEqual(kwargs["stdin"], subprocess.DEVNULL)
+            for extra in (
+                {"sample_count": 4}, {"thermal_zone": 0}, {"battery_index": 0},
+                {"platform": "macos"}, {"authorization": "approved"},
+            ):
+                run.return_value = subprocess.CompletedProcess(
+                    [], 0, json.dumps({**summary, **extra}).encode(), b""
+                )
+                with self.assertRaises(bridge.BridgeError):
+                    bridge._portable_summary(bridge.LINUX_MONITOR)
+            run.side_effect = subprocess.TimeoutExpired("fixed", 15)
+            with self.assertRaises(bridge.BridgeError):
+                bridge._portable_summary(bridge.LINUX_MONITOR)
+
+    @unittest.skipUnless(sys.platform == "linux", "Native Linux only")
+    def test_native_linux_bridge(self) -> None:
+        snapshot = bridge._portable_summary(bridge.LINUX_INVENTORY)
+        self.assertGreater(snapshot["memory_total_bytes"], 0)
+        self.assertIn(snapshot["distribution"], ("steamos", "other_linux", "unknown"))
+        summary = bridge._portable_summary(bridge.LINUX_MONITOR)
+        self.assertEqual(summary["sample_count"], 3)
+        self.assertGreaterEqual(summary["elapsed_ms"], 3000)
+        self.assertGreaterEqual(summary["metrics"]["cpu_active_percent"]["observed_samples"], 1)
+        self.assertEqual(summary["metrics"]["battery_percent"]["state"], "not_requested")
+
+    @unittest.skipUnless(sys.platform == "darwin", "Native macOS only")
+    def test_native_macos_bridge(self) -> None:
+        snapshot = bridge._portable_summary(bridge.MACOS_INVENTORY)
+        self.assertIn(snapshot["architecture"], ("intel", "apple_silicon"))
+        self.assertGreater(snapshot["memory_total_bytes"], 0)
+        self.assertIs(snapshot["battery_requested"], False)
+        self.assertIsNone(snapshot["battery_percent"])
+
     @unittest.skipUnless(sys.platform == "win32", "Native Windows only")
     def test_native_diagnostic_bridge_in_controlled_ci_session(self) -> None:
         summary = bridge._diagnostic_summary(bridge.INVENTORY)
