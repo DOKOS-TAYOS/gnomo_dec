@@ -99,6 +99,20 @@ class CapabilityTests(unittest.TestCase):
         report.update(effect="read", operator_authority="confirmed")
         self.assertIn("route_effect_insufficient", assess(report)["blockers"])
 
+    def test_manual_fallback_marks_unconfirmed_target_and_authority(self) -> None:
+        for action, target in itertools.product(
+            ("manual_change", "device_write"), ("unknown", "different_environment"),
+        ):
+            report = ready()
+            report.update(action=action, target=target, operator_authority="unknown")
+            with self.subTest(action=action, target=target):
+                result = assess(report)
+                self.assertEqual(result["next_step"], "manual_guidance")
+                self.assertIn("target_not_confirmed", result["blockers"])
+                self.assertIn("confirm_operator_authority_before_change", result["blockers"])
+                self.assertEqual(result["authorization"], "none")
+                self.assertFalse(result["execution_permitted"])
+
     def test_denied_authority_has_no_manual_change_fallback(self) -> None:
         for action in ("device_read", "device_write", "manual_change"):
             report = ready()
