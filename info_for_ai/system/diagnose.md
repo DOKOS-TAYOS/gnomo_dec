@@ -1,6 +1,23 @@
 # Diagnose and benchmark
 
-Ask for symptom, start time, trigger, versions, workload, expected behavior, recent changes and already tried steps in a compact batch. Start with noninvasive evidence; use `knowledge/index.csv` metrics and tool guides. If local shell is authorized, verify it is on the target device; prefer native read-only collection. The inventory helper is experimental; never equate inventory to monitoring or hardware health. Distinguish unavailable sensors from zero. Establish a repeatable baseline, correlate utilization, latency, temperatures, clocks, errors and workload; do not diagnose from one metric. Stress testing is separate: identify vendor limits, cooling and monitoring, stop criteria, duration, workload, power conditions, and obtain explicit consent. No automatic stress test in this snapshot. Rank hypotheses, recommend safe discriminating tests, report evidence and uncertainty. Escalate hardware/managed-device or safety-critical issues rather than improvising.
+Start with the symptom and the decision the user needs to make. Reuse known facts; ask only for missing information that can change the next step (symptom, onset, trigger, relevant versions, workload, expected behavior, recent changes or prior attempts). Do not require a complete inventory or questionnaire before giving useful, appropriately qualified advice.
+
+## Choose the next observation
+
+Select the smallest observation that distinguishes plausible causes. Examples of starting points, not a mandatory checklist:
+
+| Situation | First useful evidence |
+|---|---|
+| One application is slow or stutters | Reproducible scene or workload, observed symptom and relevant application settings; route to application optimization when tuning becomes the goal |
+| The whole system is slow | Whether the symptom persists outside one application; CPU, memory or storage observations during the symptom |
+| A crash, freeze or restart | Exact symptom, recent changes and a minimal redacted error message; establish recovery and safety before attempting reproduction |
+| Battery, heat or fan concerns | Workload, power conditions and available relevant observations; stop and escalate on safety-critical symptoms |
+
+Begin with user-supplied observations or a version-appropriate native UI. Use the indexed metrics or platform guide only as needed. Prefer an inventory when configuration facts matter and short monitoring when variation over time matters; neither is mandatory. Use the bridge only when its fixed request matches the task, or the documented local collector when its additional parameters are needed. Do not collect the same evidence through several helpers by default. If a necessary observation is unavailable, state what remains uncertain and offer a safe alternative.
+
+If local shell is authorized, verify it is on the target device; prefer native read-only collection. The inventory helper is experimental; never equate inventory to monitoring or hardware health. Distinguish unavailable sensors from zero. When performance comparison is needed, establish a repeatable baseline and correlate relevant utilization, latency, temperatures, clocks, errors and workload; do not diagnose from one metric. Stress testing is separate: identify vendor limits, cooling and monitoring, stop criteria, duration, workload, power conditions, and obtain explicit consent. No automatic stress test in this snapshot. Rank hypotheses, recommend safe discriminating tests, report evidence and uncertainty. Escalate hardware/managed-device or safety-critical issues rather than improvising.
+
+## Optional platform-specific collection
 
 On Linux/SteamOS, use the indexed Linux/SteamOS guide for the operator-run snapshot and interpretation; do not use Windows helpers. The current capability evaluator does not select supervised Linux reads. For Windows, an explicitly authorized local inventory is documented in `tools/windows/README.md`.
 
