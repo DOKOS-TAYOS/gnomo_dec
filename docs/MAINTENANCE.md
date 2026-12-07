@@ -23,6 +23,8 @@ The private `gnome_deck/_pointer_execution.py` pilot shares one executor between
 
 ## Coverage and limitations
 
+Pull requests to main and manual validation run the native checks on Linux, Windows, macOS Intel and macOS Apple Silicon. A push to main runs the Linux checks as a post-integration smoke test. Use a pull request for changes requiring cross-platform acceptance.
+
 | Item | Location / status |
 |---|---|
 | Purpose and start | README, public instructions, bootstrap |

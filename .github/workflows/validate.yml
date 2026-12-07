@@ -10,8 +10,13 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   windows:
+    if: github.event_name != 'push'
     runs-on: windows-latest
     timeout-minutes: 8
     steps:
@@ -200,6 +205,7 @@ jobs:
           PY
 
   macos:
+    if: github.event_name != 'push'
     strategy:
       fail-fast: false
       matrix:
