@@ -7,14 +7,14 @@ Gnome Deck helps you decide what to change and why, then check whether it worked
 | Mode | Who acts | Availability in this snapshot |
 |---|---|---|
 | Consultative | You make changes; assistant guides you | Primary intended mode |
-| Supervised | Agent performs specific approved actions | Specifically authorized Windows reads only; native write pilot disabled |
-| Bounded autonomous | Agent acts inside an explicit enforceable policy | Development-only policy and executor; unavailable for actual changes |
+| Supervised | Agent performs specific approved actions | Authorized Windows reads and eligible client-native UI changes when actually available |
+| Full task autonomy | Agent handles scoped ordinary reversible changes without asking at each step | Opt-in client-native Windows UI workflow; no repository write executor or independently enforced autonomy |
 
-A client may run on a cloud machine rather than yours. If it cannot see your device, ask for manual steps. Do not disable sandboxing or antivirus merely to make a task possible. If a tool needs elevation, ask what it reads or changes and why. You can stop, decline or switch mode at any point.
+A client may run on a cloud machine rather than yours. If it cannot see your device, ask for verified setup and permission instructions for your client, or manual steps. Do not disable sandboxing or antivirus merely to make a task possible. If a tool needs elevation, ask what it reads or changes and why. You can stop, decline or switch mode at any point.
 
 Use the [capability guide](CAPABILITIES.md) to identify what your particular assistant can actually do and how to proceed when it cannot reach your device. A cloud terminal does not necessarily run on your computer. No extra software or full-access mode is needed for advice.
 
-The disabled [native pointer-speed pilot](SUPERVISED.md#development-only-native-pointer-executor) illustrates the future distinction: supervised execution requires local approval of each exact change; bounded autonomy requires local approval of a fixed value range, attempt count and expiry before accepting proposals. Both preserve the original value and verify the resulting observation. This code is not an available execution mode, and no existing route grants device-write access. For now, use manual changes and the supported read/recovery workflow below. Do not edit the release gate or give an assistant a broader terminal to enable the pilot.
+The disabled [native pointer-speed pilot](SUPERVISED.md#development-only-native-pointer-executor) illustrates the future distinction: supervised execution requires local approval of each exact change; bounded autonomy requires local approval of a fixed value range, attempt count and expiry before accepting proposals. Both preserve the original value and verify the resulting observation. This code is not an available execution mode, and no registry route grants device-write access. The separate opt-in client-native workflow in the capability guide allows eligible UI changes under explicit scope; the helpers below still use the supported read/recovery workflow. Do not edit the release gate or give an assistant a broader terminal to enable the pilot.
 
 ## Common tasks
 
@@ -49,7 +49,7 @@ You do not need to use every helper. For a real optimization, start with the act
 4. For performance claims, agree on the workload, hard constraints and repeated measurements before changing anything. Use the [graphics comparator](FRAME_COMPARISON.md) or [fixed-workload comparator](WORKLOAD_COMPARISON.md), with the original configuration as the baseline. Change only the intended setting using the supported UI, then repeat the agreed tests.
 5. Review the baseline comparison, uncertainty, correctness, stability and practical benefit. Keep or restore the setting only after a fresh decision; check the current value first. For accessibility preferences, user comfort may be the goal rather than performance.
 
-The helpers are optional and independent; no automatic device changes or benchmark runs are performed. If you have no local runtime, the same workflow works with plain-language guidance and manually supplied observations.
+The helpers are optional and independent; they do not perform automatic device changes or benchmark runs. If eligible client-native UI changes are authorized, follow the capability guide rather than treating a helper's output as consent. If you have no local runtime, the same workflow works with plain-language guidance and manually supplied observations.
 
 For physical-device and assistant acceptance, follow the [read bridge acceptance checklist](ASSISTANT_BRIDGE.md#physical-device-and-client-acceptance), then exercise the applicable proposal/recovery and measurement steps with user-controlled test data. Report only non-sensitive pass/fail/not-tested outcomes and the exact trusted revision. Synthetic software tests do not establish device behavior or an independent permission boundary.
 
