@@ -3,13 +3,14 @@ from __future__ import annotations
 import json
 import subprocess
 import unittest
-from unittest.mock import patch
+from typing import Any
+from unittest.mock import Mock, patch
 
 from gnome_deck.live_monitor import capture
 from gnome_deck.monitor import MonitorError
 
 
-def trace() -> dict:
+def trace() -> dict[str, Any]:
     return {
         "schema_version": 1, "requested_samples": 1, "interval_seconds": 2,
         "gpu_requested": False, "samples": [{
@@ -22,7 +23,7 @@ def trace() -> dict:
 class LiveMonitorTests(unittest.TestCase):
     @patch("gnome_deck.live_monitor.collector_command", return_value=["fixed-collector"])
     @patch("gnome_deck.live_monitor.subprocess.run")
-    def test_validated_capture(self, run, command) -> None:
+    def test_validated_capture(self, run: Mock, command: Mock) -> None:
         run.return_value = subprocess.CompletedProcess(
             ["fixed-collector"], 0, json.dumps(trace()).encode(), b"",
         )
@@ -35,7 +36,7 @@ class LiveMonitorTests(unittest.TestCase):
 
     @patch("gnome_deck.live_monitor.collector_command", return_value=["fixed-collector"])
     @patch("gnome_deck.live_monitor.subprocess.run")
-    def test_timeout_and_failure_do_not_accept_output(self, run, command) -> None:
+    def test_timeout_and_failure_do_not_accept_output(self, run: Mock, command: Mock) -> None:
         run.side_effect = subprocess.TimeoutExpired("fixed-collector", 20, output=b"private")
         with self.assertRaisesRegex(MonitorError, "timed out") as error:
             capture(1, 2, False, 20)
@@ -50,13 +51,13 @@ class LiveMonitorTests(unittest.TestCase):
 
     @patch("gnome_deck.live_monitor.collector_command", return_value=["fixed-collector"])
     @patch("gnome_deck.live_monitor.subprocess.run")
-    def test_mismatched_valid_trace_rejected(self, run, command) -> None:
+    def test_mismatched_valid_trace_rejected(self, run: Mock, command: Mock) -> None:
         run.return_value = subprocess.CompletedProcess([], 0, json.dumps(trace()).encode(), b"")
         with self.assertRaisesRegex(MonitorError, "does not match"):
             capture(1, 2, True, 20)
 
     @patch("gnome_deck.live_monitor.collector_command")
-    def test_bounds_checked_before_execution(self, command) -> None:
+    def test_bounds_checked_before_execution(self, command: Mock) -> None:
         for arguments in ((0, 2, False, 20), (31, 2, False, 20),
                           (1, 11, False, 20), (1, 2, 1, 20),
                           (3, 10, False, 20), (1, 2, False, 901)):
