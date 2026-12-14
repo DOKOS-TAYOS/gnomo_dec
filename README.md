@@ -2,7 +2,7 @@
 
 A Windows-first, provider-independent AI instruction library for configuring, diagnosing, maintaining and optimizing computers and applications. MIT-licensed project code and documentation; no AI service, subscription, GitHub account or installed third-party tool is required for public-reference use.
 
-**Status: initial development snapshot, not an installed or validated autonomous agent.** The canonical repository is [DOKOS-TAYOS/gnomo_dec](https://github.com/DOKOS-TAYOS/gnomo_dec). The canonical repository is public; actual anonymous retrieval depends on the client and network. This snapshot does not contain an installer, a privilege broker, an automatic optimizer or a supported mutation runtime. The development-only Windows pointer-speed executor is present in source but disabled; see the [execution contract and acceptance gate](docs/SUPERVISED.md#development-only-native-pointer-executor).
+**Status: initial development snapshot, not an installed or validated autonomous agent.** The canonical repository is [DOKOS-TAYOS/gnomo_dec](https://github.com/DOKOS-TAYOS/gnomo_dec). It is public; actual anonymous retrieval depends on the client and network. This snapshot does not contain an installer, a privilege broker, an automatic optimizer or a supported mutation runtime. The development-only Windows pointer-speed executor is present in source but disabled; see the [execution contract and acceptance gate](docs/SUPERVISED.md#development-only-native-pointer-executor).
 
 ## Start here
 
