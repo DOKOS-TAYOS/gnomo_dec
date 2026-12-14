@@ -27,6 +27,10 @@ The disabled [native pointer-speed pilot](SUPERVISED.md#development-only-native-
 
 For Linux/SteamOS, see the [diagnostic pilot and manual transfer guide](../knowledge/guides/linux_steamos.md). The optional snapshot is run by you on the intended device; it is not an automatically connected agent. For macOS, see the [native diagnostic pilot](../knowledge/guides/macos.md), including architecture and optional battery status.
 
+## Play or work while collecting performance data
+
+Ask the assistant to monitor a representative workload while you play or work normally. Agree on the duration, metrics, stop control and whether you will note approximate moments of stutter, loading or another symptom. The assistant should use a separate managed terminal, not take over your controls. If it cannot perform a specific input, it should ask you to do that step. Windowed/borderless mode or an optional activity indicator can make progress easier to follow, but keep the test display mode unchanged if it affects performance. See [live workload monitoring](LIVE_MONITORING.md) for the concrete workflow and [local Python setup](../BOOTSTRAP.md#local-python-environment) for reusable helpers.
+
 ## Reuse your preferences
 
 If you want to avoid repeating your goals, keep a [private preference profile](PROFILES.md) locally or as reviewed text. It can describe general preferences, specific applications, devices and combinations of them. Confirm the current target and resolve conflicting preferences before use. You decide whether to save or share it; no profile grants permission to access or change a device. A handheld can have different priorities from a desktop without copying its actual settings.

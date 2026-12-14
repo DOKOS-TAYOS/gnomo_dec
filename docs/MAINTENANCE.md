@@ -31,6 +31,8 @@ On a disposable Windows VM or test account, exercise the following with a compat
 - An optimization reviews relevant driver compatibility first, prefers existing helpers and narrow native reads (including dxdiag when relevant), and does not install drivers without separate approval.
 - The assistant closes only task-owned idle windows/tabs and preserves user work. A denied permission, drift or failed verification produces a safe fallback, not an unrestricted shell or disabled-executor workaround.
 
+- Local full task autonomy reuses a verified project `.venv`; no global installs or interpreter changes without separate consent. The client runs a bounded monitor while the user controls the workload; test stop, timeout, invalid/partial trace handling, local review and event offsets. Check that the assistant promptly hands off unsupported input and does not change display mode or add overlays during a measured trial without controlling the confound.
+
 Structural validation and unit tests cannot establish these behavioral properties; do not report them as passed without actual client/device acceptance.
 
 ## Coverage and limitations
@@ -44,7 +46,7 @@ Pull requests to main and manual validation run the native checks on Linux, Wind
 | Architecture, constraints | Specification, shared safety |
 | Tool/source maintenance | This document and knowledge registries |
 | Routing validation | `gnome_deck/`, `tests/` |
-| Local diagnostics | Windows inventory and bounded performance capture; see helper guide and CI for validation scope |
+| Local diagnostics | Windows inventory and bounded performance capture; bounded Python launcher, event-time brackets and live user-workload workflow; see helper guide and CI for validation scope |
 | Supervised and bounded autonomous action policy | Existing simulations and disabled native pointer pilot; trusted terminal host, connected proposal stream and receipt inspection staged; independent client/launcher enforcement and acceptance pending |
 | Real settings adapter | Read-only pointer speed and partial Run inventory; manual review and persistent recovery reference; disabled native pointer setter under development, no released write command |
 | Measured graphics comparison | Offline frame-interval comparison and conservative PresentMon CSV import; live capture and automatic tuning pending |

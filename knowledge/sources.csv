@@ -73,3 +73,5 @@ S-WIN-CONSOLE-SESSION,Microsoft Learn,WTSGetActiveConsoleSessionId,https://learn
 S-WIN-OPEN-TOKEN,Microsoft Learn,OpenProcessToken,https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-openprocesstoken,2026-12-02,read,Query process token and close handle
 S-WIN-TOKEN-INFO,Microsoft Learn,GetTokenInformation,https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-gettokeninformation,2026-12-02,read,Typed token query with returned size
 S-WIN-TOKEN-ELEVATION,Microsoft Learn,TOKEN_ELEVATION,https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-token_elevation,2026-12-02,read,TokenIsElevated field; not proof of operator identity
+S-PYTHON-VENV,Python documentation,Virtual environment creation,https://docs.python.org/3/library/venv.html,2026-12-14,read,Project-local environment and direct interpreter invocation
+S-OPENAI-PETS,OpenAI,Desktop and terminal pets,https://learn.chatgpt.com/docs/pets,2026-12-14,read,Optional activity tray and client-dependent controls; recheck current version
