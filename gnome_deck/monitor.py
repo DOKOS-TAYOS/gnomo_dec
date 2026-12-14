@@ -10,6 +10,7 @@ from typing import Any
 
 MAX_BYTES = 64 * 1024
 MAX_SAMPLES = 30
+MAX_EVENTS = 8
 MAX_UINT64 = 2**64 - 1
 METRICS = {
     "cpu_percent": 100,
@@ -69,12 +70,8 @@ def validate_trace(trace: Any) -> None:
             raise MonitorError("GPU measurement was not requested")
 
 
-def read_trace(path: Path) -> dict[str, Any]:
-    """Read an explicitly selected local file with a strict size bound."""
-    if not path.is_file():
-        raise MonitorError("Trace must be a regular file")
-    with path.open("rb") as stream:
-        raw = stream.read(MAX_BYTES + 1)
+def parse_trace(raw: bytes) -> dict[str, Any]:
+    """Validate complete numeric JSON from a reviewed collector or local file."""
     if len(raw) > MAX_BYTES:
         raise MonitorError("Trace exceeds size limit")
     try:
@@ -85,6 +82,14 @@ def read_trace(path: Path) -> dict[str, Any]:
         raise MonitorError("Malformed trace JSON") from None
     validate_trace(trace)
     return trace
+
+
+def read_trace(path: Path) -> dict[str, Any]:
+    """Read an explicitly selected local file with a strict size bound."""
+    if not path.is_file():
+        raise MonitorError("Trace must be a regular file")
+    with path.open("rb") as stream:
+        return parse_trace(stream.read(MAX_BYTES + 1))
 
 
 def summarize(trace: dict[str, Any]) -> dict[str, Any]:
@@ -120,12 +125,40 @@ def summarize(trace: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def event_brackets(trace: dict[str, Any], offsets_ms: list[int]) -> list[dict[str, Any]]:
+    """Locate observations around explicit elapsed-time markers without interpolation."""
+    validate_trace(trace)
+    samples = trace["samples"]
+    if (
+        not isinstance(offsets_ms, list)
+        or len(offsets_ms) > MAX_EVENTS
+        or any(not _integer(offset, 0, samples[-1]["elapsed_ms"]) for offset in offsets_ms)
+        or len(set(offsets_ms)) != len(offsets_ms)
+    ):
+        raise MonitorError("Invalid, duplicate or out-of-range event offsets")
+    events: list[dict[str, Any]] = []
+    for offset in sorted(offsets_ms):
+        before = next((sample for sample in reversed(samples) if sample["elapsed_ms"] <= offset), None)
+        after = next((sample for sample in samples if sample["elapsed_ms"] > offset), None)
+        events.append({
+            "event_elapsed_ms": offset,
+            "at_or_before": dict(before) if before is not None else None,
+            "after": dict(after) if after is not None else None,
+        })
+    return events
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("trace", type=Path, help="Explicit local UTF-8 performance trace")
+    parser.add_argument("--event-ms", type=int, action="append", default=[],
+                        help="Approximate elapsed event offset; repeat up to eight times")
     args = parser.parse_args()
     try:
-        result = summarize(read_trace(args.trace))
+        trace = read_trace(args.trace)
+        result = summarize(trace)
+        if args.event_ms:
+            result["event_brackets"] = event_brackets(trace, args.event_ms)
     except MonitorError as exc:
         print(f"Trace rejected: {exc}", file=sys.stderr)
         return 2

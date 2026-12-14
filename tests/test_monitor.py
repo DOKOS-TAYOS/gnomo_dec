@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-from gnome_deck.monitor import MAX_BYTES, MonitorError, read_trace, summarize, validate_trace
+from gnome_deck.monitor import MAX_BYTES, MonitorError, event_brackets, read_trace, summarize, validate_trace
 
 
 def fixture() -> dict[str, Any]:
@@ -138,6 +138,27 @@ class MonitorTests(unittest.TestCase):
                     read_trace(path)
             with self.assertRaises(MonitorError):
                 read_trace(Path(directory))
+
+    def test_event_brackets_use_actual_elapsed_times(self) -> None:
+        data = fixture()
+        original = copy.deepcopy(data)
+        events = event_brackets(data, [5000, 0, 100, 1000, 2400])
+        self.assertEqual([event["event_elapsed_ms"] for event in events], [0, 100, 1000, 2400, 5000])
+        self.assertIsNone(events[0]["at_or_before"])
+        self.assertEqual(events[0]["after"]["elapsed_ms"], 100)
+        self.assertEqual(events[1]["at_or_before"]["elapsed_ms"], 100)
+        self.assertEqual(events[2]["after"]["elapsed_ms"], 2400)
+        self.assertEqual(events[3]["at_or_before"]["gpu_max_instance_percent"], 75)
+        self.assertIsNone(events[4]["after"])
+        self.assertIsNone(events[4]["at_or_before"]["cpu_percent"])
+        events[1]["at_or_before"]["cpu_percent"] = 42
+        self.assertEqual(data, original)
+
+    def test_event_offsets_fail_closed(self) -> None:
+        for offsets in ([-1], [5001], [True], [1.5], ["secret"], [100, 100], list(range(9))):
+            with self.subTest(offsets=offsets), self.assertRaises(MonitorError):
+                event_brackets(fixture(), offsets)
+        self.assertEqual(event_brackets(fixture(), []), [])
 
     def test_summary_does_not_mutate_input_or_export_series(self) -> None:
         data = fixture()

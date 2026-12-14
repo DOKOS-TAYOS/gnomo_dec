@@ -25,6 +25,10 @@ If explicitly requested, the experimental GPU field reports the largest value am
 
 The summary reports min, arithmetic mean and max across available samples, not time-weighted averages, continuous peaks, or confidence intervals. Compare the number of observed samples and measured collection span between runs. Keep unavailable values unknown. See `tools/windows/README.md` for the precise schema and usage. Record workload and context separately; do not automatically share raw observations.
 
+## Live workload context
+
+Use the bounded workflow in `docs/LIVE_MONITORING.md` for real play or work. User-reported event offsets can be matched to the nearest sample before/at and after an event with the optional Windows summary flag. Sampling gaps and sequential provider windows limit temporal precision; a coincident metric is not a cause, and short stutters can occur entirely between samples. Record overlays, capture overhead, display mode, focus and other workload changes; keep those conditions matched in repeated comparisons. Do not infer frame times from CPU/GPU utilization.
+
 ## Non-graphics application workloads
 
 Compare the same useful work and independently verify completion and correctness for every repeat. Record elapsed wall-clock time, completed units, measurement scope and conditions. Throughput is completed units divided by elapsed time, not an abstract productivity score. Energy is integrated consumption over the same measurement boundary (1 Wh = 3600 J), not instantaneous power. Peak working set, peak committed memory and sampled system memory availability are distinct metrics. Define quality separately using a consistent task-specific rubric. Do not impute unknown measurements or compare different scopes. The optional [fixed-workload comparison contract](../../docs/WORKLOAD_COMPARISON.md) defines supported units, hard constraints and the observed Pareto frontier. Report variability and evidence limits before claiming a benefit.

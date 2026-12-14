@@ -18,7 +18,7 @@ These are assistant instruction routes, not executable OS commands. They do not 
 
 ## Local development (optional)
 
-Python 3.10+ and its standard library are enough to validate the instruction package and resolve compact routes; no pip install is needed. The chat mode does not require Python.
+Python 3.10+ and its standard library are enough to validate the instruction package and resolve compact routes; no pip install is needed. The chat mode does not require Python. For local full task autonomy, prepare and reuse the checkout's ignored `.venv` using [the local bootstrap](BOOTSTRAP.md#local-python-environment).
 
 ```sh
 python -m gnome_deck validate
@@ -26,7 +26,7 @@ python -m gnome_deck route "#OPTIMIZE Warframe at 60 FPS"
 python -m unittest discover -s tests -v
 ```
 
-Optional [Windows diagnostics](tools/windows/README.md) include a read-only hardware inventory, a short performance capture and local numeric summaries. They use built-in CIM providers and Python's standard library when a summary is needed. Inspect the scripts and authorize each capture on the target device; do not elevate or change settings merely to collect telemetry. Hosted Windows CI checks collection and format, but physical hardware and ordinary-user execution require separate testing.
+Optional [Windows diagnostics](tools/windows/README.md) include a read-only hardware inventory, a short performance capture and local numeric summaries, including a bounded Python launcher and optional event-time brackets. See [live workload monitoring](docs/LIVE_MONITORING.md) to play or work normally during an authorized capture. They use built-in CIM providers and Python's standard library when a summary is needed. Inspect the scripts and authorize each capture on the target device; do not elevate or change settings merely to collect telemetry. Hosted Windows CI checks collection and format, but physical hardware and ordinary-user execution require separate testing.
 
 The optional Windows setting adapter can read mouse pointer speed, prepare a manual reversible change and compare the resulting value. See [Windows diagnostics](tools/windows/README.md). It cannot write settings. The optional [manual recovery reference](docs/SUPERVISED.md#phase-6b-persistent-recovery-reference-for-a-real-manual-change) stores a reviewed original value before a user-performed pointer-speed change and classifies subsequent observations without replay or automatic rollback. The optional startup review helper inventories a limited set of Run registrations and organizes user-confirmed startup/background/close preferences into manual change candidates with rollback values.
 
