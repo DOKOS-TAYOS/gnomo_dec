@@ -2,12 +2,12 @@
 
 A Windows-first, provider-independent AI instruction library for configuring, diagnosing, maintaining and optimizing computers and applications. MIT-licensed project code and documentation; no AI service, subscription, GitHub account or installed third-party tool is required for public-reference use.
 
-**Status: initial development snapshot, not an installed or validated autonomous agent.** The canonical repository is [DOKOS-TAYOS/gnomo_dec](https://github.com/DOKOS-TAYOS/gnomo_dec). It is private at the time of integration; public-reference access without a GitHub account is a planned deployment mode, not currently available. This snapshot does not contain an installer, a privilege broker, an automatic optimizer or a supported mutation runtime. The development-only Windows pointer-speed executor is present in source but disabled; see the [execution contract and acceptance gate](docs/SUPERVISED.md#development-only-native-pointer-executor).
+**Status: initial development snapshot, not an installed or validated autonomous agent.** The canonical repository is [DOKOS-TAYOS/gnomo_dec](https://github.com/DOKOS-TAYOS/gnomo_dec). It is public; actual anonymous retrieval depends on the client and network. This snapshot does not contain an installer, a privilege broker, an automatic optimizer or a supported mutation runtime. The development-only Windows pointer-speed executor is present in source but disabled; see the [execution contract and acceptance gate](docs/SUPERVISED.md#development-only-native-pointer-executor).
 
 ## Start here
 
 - **Chat only:** follow [PUBLIC_PROJECT_INSTRUCTIONS.md](PUBLIC_PROJECT_INSTRUCTIONS.md) with authorized repository access or the small, reviewed manual snapshot described there. The assistant retrieves only the files needed for your task. You perform any device changes yourself.
-- **Local agent:** download or clone the verified repository only when local tools are useful. Follow [BOOTSTRAP.md](BOOTSTRAP.md). No fork or account is required for a public clone. Do not grant blanket administrator rights.
+- **Local agent:** follow [BOOTSTRAP.md](BOOTSTRAP.md). Recommend cloning into the user's Documents folder or a chosen alternative, then opening the checkout as a local project/workspace. Start with `#HELP` or natural language and choose consultative, supervised or full task autonomy. Eligible reversible Windows UI changes can use the client's actual authorized computer-use tools; the repository itself has no enabled write executor. Do not grant blanket administrator rights.
 - **Learn or customize:** read [docs/USER_GUIDE.md](docs/USER_GUIDE.md), [docs/SPECIFICATION.md](docs/SPECIFICATION.md), and [docs/MAINTENANCE.md](docs/MAINTENANCE.md).
 
 ## Examples
