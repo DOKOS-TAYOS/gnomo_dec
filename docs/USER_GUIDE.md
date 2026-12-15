@@ -64,3 +64,9 @@ For physical-device and assistant acceptance, follow the [read bridge acceptance
 ## Updating and removal
 
 Follow the local bootstrap for approved updates and private-data handling. For chat-only mode, use a trusted reviewed current revision; a manually supplied snapshot may become stale. Removing a local copy does not reverse OS or app changes. Use documented recovery steps for each change.
+
+## Remote machines, cleanup and restarts
+
+Use the [remote access guide](REMOTE_ACCESS.md) for a server or VM without installing the assistant or repository on the destination. The fixed Linux SSH helper runs on the controller; approved RDP and VM consoles use their existing native clients. Verify the actual destination and scope before any action. Production/server changes remain operator-controlled. When configuring a game, record whether it was open initially, then close only games opened solely for this task after verification unless the user wants them open or normal closure is unsafe. A required application relaunch must be verified before cleanup.
+
+When updates or benchmarking call for a restart, use the [restart procedure](../info_for_ai/system/restart.md). A system, service or VM restart needs specific approval and an operator-performed action; preserve the pre-restart state, reconnect safely and check boot, active versions, health and comparable warm-up conditions. Report pending restarts rather than pretending updates or performance measurements are complete.

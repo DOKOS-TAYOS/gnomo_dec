@@ -31,3 +31,7 @@ A fresh chat can resolve an indexed route from a verified public source without 
 ## Non-goals of the initial snapshot
 
 No commercial service, GUI, automatic downloads, background monitor, general-purpose autonomous administrator, complete application database, driver updater, firmware tool, production HPC changes or provider-specific guarantee. No runtime enforcement of model behavior is implied by documentation.
+
+## Remote access and lifecycle increment
+
+Separate controller and destination. The fixed operator-run Linux SSH diagnostic pilot uses existing authenticated transport and native destination commands without a resident agent or repository deployment. Other SSH, RDP and hypervisor consoles are documented operator-controlled workflows; only existing eligible client-native Windows UI settings may be applied in a verified personal/lab guest session. No general SSH executor, production mutation, hypervisor management or automatic system/service/guest reboot. Remote access does not enlarge permissions. Application cleanup preserves pre-existing/user-retained games and sessions, and closes task-owned games gracefully after verification when safe. System restart planning records explicit authorization, recovery, effective versions and pre/post-boot comparability.

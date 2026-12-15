@@ -1,3 +1,5 @@
 id,path,description
 setup,system/setup.md,Configure and personalize a supported computer
 diagnose,system/diagnose.md,"Investigate hardware, stability or performance issues"
+remote,system/remote.md,Plan safe remote access to a server or VM and operator-run diagnostics
+restart,system/restart.md,Plan and verify an operator-performed restart or reboot
