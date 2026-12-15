@@ -14,7 +14,7 @@ A Windows-first, provider-independent AI instruction library for configuring, di
 
 `#HELP` lists available instruction routes. `#SETUP Configure my new Windows PC for work and games`. `#DIAG My PC becomes slow when gaming`. `#OPTIMIZE Warframe for stable frame times while keeping good graphics`. `#TRANSFER desktop; Steam Deck; Warframe`. `#SOFTWARE PresentMon` investigates a software choice before installation. Natural language works too.
 
-These are assistant instruction routes, not executable OS commands. They do not grant permission to access or change a device.
+These are assistant instruction routes, not executable OS commands. They do not grant permission to access or change a device. For game graphics and audio, Gnome Deck researches title-specific permissions before selecting a documented preference file, official external interface, OS/driver setting or game menu; uncertain methods fall back to supported manual controls. Beyond-menu options require exact affirmative support and separate approval. See the [game settings workflow](info_for_ai/application/optimize.md#game-settings-research-permissions-before-selecting-an-interface). No general file-write executor is provided.
 
 ## Local development (optional)
 
