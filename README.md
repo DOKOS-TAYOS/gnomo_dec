@@ -53,3 +53,13 @@ The optional [macOS diagnostic baseline](knowledge/guides/macos.md) reads CPU co
 `AGENTS.md` is the authoritative router. `info_for_ai/` contains indexed workflow instructions, `knowledge/` contains reusable reference guides and source records, `docs/` describes usage and development, `gnome_deck/` contains the deterministic route validator, `tools/` contains optional local helpers, and `tests/` contains regression tests. User profiles and raw diagnostics are not public repository content.
 
 The project is inspired by the indexed architecture of [Knotbase](https://github.com/DOKOS-TAYOS/knotbase). No third-party binaries or source modules are bundled. Third-party products retain their own licenses.
+
+## Remote servers and virtual machines (pilot)
+
+Keep Gnome Deck, the assistant and Python on the controller; use an existing approved SSH, remote desktop or VM console on the destination. The optional fixed Linux SSH snapshot needs no Gnome Deck installation or Python on the target. Try a non-networking plan from the trusted checkout:
+
+```text
+python -m gnome_deck.remote_read --host vm.example.org --user operator
+```
+
+For actual authorized reads, follow [remote access](docs/REMOTE_ACCESS.md) to verify host identity, prepare the existing connection and review the exact command. Use the controller's trusted Python 3.10+ interpreter. RDP/VM console and other SSH workflows remain operator-controlled by default; there is no generic remote writer or automatic reboot executor. Game configuration closes task-launched games after verification unless the game was open initially, the user requests it stay open, or closure is unsafe. Updates and performance comparisons explicitly assess restart requirements and verify the resulting effective state.

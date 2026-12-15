@@ -70,3 +70,10 @@ Pull requests to main and manual validation run the native checks on Linux, Wind
 The canonical remote is DOKOS-TAYOS/gnomo_dec. Verify branch, conflicts, protections and CI before subsequent integration. Public-reference access depends on repository visibility; do not make a private repository public without owner authorization.
 
 The MIT copyright holder is provisionally listed as Gnome Deck contributors; reconcile with the actual repository license and intended attribution before integration.
+
+## Remote and lifecycle acceptance
+
+- Verify offline plan, malformed targets and responses, timeout/overflow, denied or noninteractive confirmation, and no private data in the shareable output with the targeted remote_read tests and full suite. Real SSH acceptance requires an authorized disposable Linux guest with trusted and deliberately mismatched host keys, ordinary account, controlled cancellation and bounded output; verify no deployment or unexpected persistence. Do not weaken existing access policy.
+- Confirm RDP/VM console target and session ownership, no unintended input/redirection, preservation of pre-existing sessions, and disconnect versus logoff on a real approved lab client; do not treat documentation or hosted CI as acceptance.
+- Exercise game initially closed/task-launched (normal close after verification), initially open (leave open unless separately approved interruption), explicit keep-open, user takeover/unsaved work, required relaunch, and failed graceful exit. No force-kill.
+- Exercise required/recommended/unnecessary/unknown restart decisions, declined approval, unavailable recovery path, remote disconnect without reboot, confirmed same-target boot after operator restart, active version/health checks, and mismatched warm-up/boot conditions. No automatic restart or retry. Record pass/fail/not-tested without private identifiers.
