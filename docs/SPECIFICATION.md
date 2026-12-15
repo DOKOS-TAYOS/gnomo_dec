@@ -21,7 +21,7 @@ Reduce time and repeated research involved in configuring new devices, diagnosin
 1. Indexed instruction library, reusable guides, catalog and deterministic structural validation (initial snapshot).
 2. Read-only Windows diagnostics with real-machine regression tests, data minimization and clear missing-data states (initial inventory helper is experimental).
 3. Small typed, allowlisted reversible actions, policy enforcement independent of the model, supervised execution and tested rollback. No arbitrary elevated shell.
-4. Application/game adapters, repeated controlled benchmarks and multiobjective selection; no injecting into or modifying protected game processes. Use official configuration interfaces.
+4. Application/game adapters, repeated controlled benchmarks and multiobjective selection; no injecting into or modifying protected game processes. Use permission-verified official configuration interfaces and documented user preference files; prefer menu-equivalent graphics/audio settings, require exact affirmative support and separate approval for beyond-menu exceptions, and retain a user-operated menu fallback. No generic file-write executor is enabled.
 5. Bounded autonomy only after an enforced permission boundary, fault recovery and Windows end-to-end testing. Platform expansion based on demand and evidence.
 
 ## Acceptance criteria

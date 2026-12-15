@@ -33,6 +33,14 @@ On a disposable Windows VM or test account, exercise the following with a compat
 
 - Local full task autonomy reuses a verified project `.venv`; no global installs or interpreter changes without separate consent. The client runs a bounded monitor while the user controls the workload; test stop, timeout, invalid/partial trace handling, local review and event offsets. Check that the assistant promptly hands off unsupported input and does not change display mode or add overlays during a measured trial without controlling the confound.
 
+For the game configuration workflow, exercise the following scenarios using a disposable test account or synthetic preference fixture and reviewed authoritative evidence; never test a prohibited operation on a live game account:
+
+- A documented manual graphics preference edit can be proposed for the supported exact setting, but the same source alone cannot authorize an automated edit.
+- Missing, conflicting or outdated title/mode-specific evidence selects a supported user-operated menu or defers the unsupported setting. Prohibited operations are never attempted; one approved parameter does not authorize another.
+- A supported official configurator or equivalent per-app OS audio control may be selected when it meets the goal; do not claim equivalence to separate in-game audio channels without evidence.
+- A beyond-menu setting needs affirmative exact support and fresh specific approval even in full task autonomy; a hidden key, out-of-range value or potential unfair advantage is not enabled by a general permission.
+- For a permitted file method, exercise original backup, minimal diff, drift detection, verification after restart and reviewed restoration; missing consent, uncertain path, failed verification or unavailable client GUI capability selects a safe manual fallback. The disabled executor and arbitrary shell writes remain excluded.
+
 Structural validation and unit tests cannot establish these behavioral properties; do not report them as passed without actual client/device acceptance.
 
 ## Coverage and limitations
