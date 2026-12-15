@@ -10,7 +10,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from gnome_deck.remote_read import (
-    MAX_OUTPUT, REMOTE_COMMAND, RemoteReadError, _run_bounded, build_argv, main,
+    ACCESS_PROFILES, MAX_OUTPUT, REMOTE_COMMAND, RemoteReadError, _run_bounded, build_argv, main,
     parse_snapshot, validate_target,
 )
 
@@ -68,7 +68,63 @@ class RemoteReadTests(unittest.TestCase):
             self.assertEqual(json.loads(out.getvalue())["mode"], "plan_only")
             run.assert_not_called()
         with patch("gnome_deck.remote_read._run_bounded") as run, patch("sys.stdin", io.StringIO("READ\n")), contextlib.redirect_stderr(io.StringIO()):
-            self.assertEqual(main([*args, "--read"]), 2)
+            self.assertEqual(main([*args, "--profile", "ssh", "--read"]), 2)
+            run.assert_not_called()
+
+
+    def _invoke(self, profile: str | None, confirmations: str, *, fail: bool = False) -> tuple[int, int, str, str]:
+        args = ["--host", "vm.example.org", "--user", "operator", "--read"]
+        if profile is not None:
+            args.extend(("--profile", profile))
+        stdin = io.StringIO(confirmations)
+        stderr = io.StringIO()
+        stdout = io.StringIO()
+        with patch.object(stdin, "isatty", return_value=True), patch.object(stderr, "isatty", return_value=True), \
+                patch("sys.stdin", stdin), contextlib.redirect_stderr(stderr), contextlib.redirect_stdout(stdout), \
+                patch("gnome_deck.remote_read.shutil.which", return_value=sys.executable), \
+                patch("gnome_deck.remote_read._run_bounded", return_value=SAMPLE) as run:
+            if fail:
+                run.side_effect = RemoteReadError("SSH failed")
+            result = main(args)
+            if run.called:
+                self.assertEqual(run.call_args.args[0][-3:], ["--", "vm.example.org", REMOTE_COMMAND])
+            return result, run.call_count, stdout.getvalue(), stderr.getvalue()
+
+    def test_all_profiles_require_ordered_operator_steps(self) -> None:
+        expected = {
+            "ssh": (), "knock_ssh": ("knock",), "spa_ssh": ("spa",),
+            "knock_spa_ssh": ("knock", "spa"), "vpn_ssh": ("vpn",),
+            "vpn_knock_ssh": ("vpn", "knock"), "vpn_spa_ssh": ("vpn", "spa"),
+            "vpn_knock_spa_ssh": ("vpn", "knock", "spa"),
+        }
+        self.assertEqual(ACCESS_PROFILES, expected)
+        for profile, layers in expected.items():
+            with self.subTest(profile=profile):
+                inputs = ["READ", *(layer.upper() + " READY" for layer in layers)]
+                result, calls, output, prompts = self._invoke(profile, "\n".join(inputs) + "\n")
+                self.assertEqual((result, calls), (0, 1))
+                self.assertEqual(json.loads(output), parse_snapshot(SAMPLE))
+                positions = [prompts.index("Type " + token) for token in inputs]
+                self.assertEqual(positions, sorted(positions))
+                for i in range(len(inputs)):
+                    declined = "\n".join([*inputs[:i], "NO", *inputs[i + 1:]]) + "\n"
+                    self.assertEqual(self._invoke(profile, declined)[:2], (2, 0))
+
+    def test_missing_profile_or_wrong_order_does_not_connect(self) -> None:
+        self.assertEqual(self._invoke(None, "READ\n")[:2], (2, 0))
+        for inputs in ("READ\nSPA READY\nKNOCK READY\n", "READ\nKNOCK READY\n", "READ\n"):
+            self.assertEqual(self._invoke("knock_spa_ssh", inputs)[:2], (2, 0))
+
+    def test_failure_does_not_fall_back(self) -> None:
+        self.assertEqual(self._invoke("knock_spa_ssh", "READ\nKNOCK READY\nSPA READY\n", fail=True)[:2], (2, 1))
+
+    def test_combined_plan_is_offline_and_explicit(self) -> None:
+        args = ["--host", "vm.example.org", "--user", "operator", "--profile", "vpn_knock_spa_ssh"]
+        with patch("gnome_deck.remote_read._run_bounded") as run, contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(main(args), 0)
+            plan = json.loads(out.getvalue())
+            self.assertEqual(plan["access_profile"], "vpn_knock_spa_ssh")
+            self.assertEqual(plan["operator_steps"], ["vpn", "knock", "spa"])
             run.assert_not_called()
 
 
