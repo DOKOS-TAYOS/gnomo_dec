@@ -17,6 +17,25 @@ from pathlib import Path
 
 MAX_OUTPUT = 4096
 LOCAL_TIMEOUT = 20.0
+# Names describe a policy already established by the operator/administrator.
+# These confirmations are not network authentication or firewall enforcement.
+ACCESS_PROFILES: dict[str, tuple[str, ...]] = {
+    "ssh": (),
+    "knock_ssh": ("knock",),
+    "spa_ssh": ("spa",),
+    "knock_spa_ssh": ("knock", "spa"),
+    "vpn_ssh": ("vpn",),
+    "vpn_knock_ssh": ("vpn", "knock"),
+    "vpn_spa_ssh": ("vpn", "spa"),
+    "vpn_knock_spa_ssh": ("vpn", "knock", "spa"),
+}
+ACCESS_PROMPTS = {
+    "vpn": ("Use your approved VPN client; verify the target route and keep it active.", "VPN READY"),
+    "knock": ("Perform the authorized port knock using your private, approved client in a separate terminal. "
+              "Confirm the expected timing and source address; do not enter the sequence here.", "KNOCK READY"),
+    "spa": ("Send the authorized SPA request using your approved client and private configuration. "
+            "Confirm its scope, timing and source address; do not enter keys here.", "SPA READY"),
+}
 SCRIPT = """set -eu
 export LC_ALL=C PATH=/usr/bin:/bin
 [ "$(uname -s)" = Linux ]
@@ -155,20 +174,40 @@ def _run_bounded(argv: list[str], timeout: float = LOCAL_TIMEOUT) -> bytes:
             reader.join(timeout=0.2)
 
 
+def _confirm(prompt: str, expected: str) -> None:
+    print(f"{prompt} Type {expected} only when satisfied, otherwise stop: ",
+          end="", file=sys.stderr, flush=True)
+    if sys.stdin.readline().rstrip("\r\n") != expected:
+        raise RemoteReadError("Read declined or required access step not confirmed")
+
+
+def _confirm_access(profile: str) -> None:
+    for layer in ACCESS_PROFILES[profile]:
+        prompt, expected = ACCESS_PROMPTS[layer]
+        _confirm(prompt, expected)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--host", required=True, help="Previously verified direct host, not an SSH alias")
     parser.add_argument("--user", required=True, help="Authorized unprivileged account")
     parser.add_argument("--port", type=int, default=22)
+    parser.add_argument("--profile", choices=tuple(ACCESS_PROFILES),
+                        help="Exact administrator-approved access policy; required for a real read")
     parser.add_argument("--read", action="store_true", help="Request an interactive operator-reviewed read")
     args = parser.parse_args(argv)
+    access_started = False
     try:
         validate_target(args.host, args.user, args.port)
         if not args.read:
             print(json.dumps({"mode": "plan_only", "authorization": "none", "host": args.host,
                               "user": args.user, "port": args.port, "remote_command": REMOTE_COMMAND,
+                              "access_profile": args.profile,
+                              "operator_steps": None if args.profile is None else list(ACCESS_PROFILES[args.profile]),
                               "ssh_options": list(SSH_OPTIONS), "local_timeout_seconds": LOCAL_TIMEOUT}, indent=2))
             return 0
+        if args.profile is None:
+            raise RemoteReadError("Select the verified access profile explicitly; no default for real reads")
         if not sys.stdin.isatty() or not sys.stderr.isatty():
             raise RemoteReadError("Run reads from an independent trusted operator terminal")
         client = shutil.which("ssh")
@@ -176,11 +215,14 @@ def main(argv: list[str] | None = None) -> int:
             raise RemoteReadError("OpenSSH client unavailable")
         command = build_argv(str(Path(client).resolve()), args.host, args.user, args.port)
         print(json.dumps(command, indent=2), file=sys.stderr)
-        print("Confirm a non-production Linux target, verified SSH host key, authorized account, "
-              "approved direct network path, and the exact read above. Type READ to connect: ",
-              end="", file=sys.stderr, flush=True)
-        if sys.stdin.readline().rstrip("\r\n") != "READ":
-            raise RemoteReadError("Read declined")
+        print(f"Access profile: {args.profile} (operator confirmation only; server enforcement is external)",
+              file=sys.stderr)
+        _confirm("Confirm a non-production Linux target, verified SSH host key, authorized account, "
+                 "approved network path, exact read and complete administrator-approved access policy above. "
+                 "If the policy is unknown or needs a different order or managed client, stop.", "READ")
+        access_started = bool(ACCESS_PROFILES[args.profile])
+        _confirm_access(args.profile)
+        # Exactly one SSH attempt. Never retry with a weaker profile or alternate route.
         print(json.dumps(parse_snapshot(_run_bounded(command)), indent=2))
         return 0
     except (RemoteReadError, OSError, KeyboardInterrupt) as exc:
@@ -188,6 +230,10 @@ def main(argv: list[str] | None = None) -> int:
         message = str(exc) if isinstance(exc, RemoteReadError) else "Read unavailable or interrupted"
         print(message, file=sys.stderr)
         return 2
+    finally:
+        if access_started:
+            print("Follow the approved cleanup procedure: verify temporary access expires; "
+                  "preserve pre-existing VPN sessions. Do not retry on failure.", file=sys.stderr)
 
 
 if __name__ == "__main__":
